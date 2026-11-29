@@ -82,6 +82,11 @@ import net.minecraft.world.phys.Vec3;
 final class Rtm03Scenes {
 	private static final int W = 1440, H = 810;
 	private static final int PAD = 60;
+	/**
+	 * RTM03_LOOP=1: the closed-circuit loop short's one film instead of the episode's ({@link #circuitLoop()}): only the crushing
+	 * circuit and its two sets, in a portrait window (540 x 960 points: 1080 x 1920 films).
+	 */
+	private static final boolean LOOP = "1".equals(System.getenv("RTM03_LOOP"));
 	private static final String SEED = System.getenv().getOrDefault("TAILINGS_TRAILER_SEED", "tailings");
 	private static final String LV = "wildcatter:cable_industrial";
 	/** The stations, from the site's origin: the dump's track (rail level), the crushing circuit, the DMS, the X-ray sorter, the crafting table. */
@@ -174,7 +179,7 @@ final class Rtm03Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(LOOP ? 540 : W, LOOP ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -195,6 +200,12 @@ final class Rtm03Scenes {
 			hud(false);
 			cardWidth("Waste bin: 1,152 items (cobble, granite)");
 			try {
+				if (LOOP) {
+					stageLoop();
+					powerLoop();
+					circuitLoop();
+					return;
+				}
 				stage();
 				power();
 				dumpFilm();
@@ -796,6 +807,68 @@ final class Rtm03Scenes {
 		});
 		server.runCommand("kill @e[type=item]");
 		server.runCommand("kill @e[type=!player]");
+	}
+
+	/** The loop short's site: the crushing circuit alone, as {@link #stage()} lays it. */
+	private void stageLoop() {
+		server.runOnServer(srv -> {
+			ServerLevel level = srv.overworld();
+			BlockPos s = Trailer.site(level, -1600, 1400, 300, 200);
+			int g = s.getY();
+			o = new BlockPos(s.getX() + 60, g, s.getZ() + 80);
+			Trailer.pad(level, o.getX() + 20, o.getZ() - 60, o.getX() + 140, o.getZ() + 70, g, 16, 40);
+			Trailer.forceChunks(level, o.getX(), o.getZ() - 80, o.getX() + 160, o.getZ() + 90);
+			stageCrushing(level);
+		});
+		server.runCommand("kill @e[type=item]");
+		server.runCommand("kill @e[type=!player]");
+	}
+
+	/** The crushing circuit's two sets as {@link #power()} wires them, started from the end back. */
+	private void powerLoop() {
+		server.runOnServer(srv -> {
+			ServerLevel level = srv.overworld();
+			BlockPos c1 = set(level, at(60, 0, 40), false);
+			wire(level, c1.east(), jaw, crushDrives.get(0), crushDrives.get(1), crushDrives.get(2), crushDrives.get(3));
+			BlockPos c2 = set(level, at(100, 0, 40), false);
+			wire(level, c2.east(), cone, screen, crushDrives.get(4), crushDrives.get(5), crushDrives.get(6), crushDrives.get(7));
+		});
+		context.waitTicks(40);
+		server.runOnServer(srv -> {
+			for (BlockPos panel : panels) {
+				((GensetControlPanelBlockEntity) srv.overworld().getBlockEntity(panel)).setWantRun(true);
+			}
+			keep(srv);
+		});
+		ticks(400);
+		server.runOnServer(srv -> hand(crushDrives.get(4), crushDrives.get(5), crushDrives.get(6), crushDrives.get(7)));
+		ticks(60);
+		server.runOnServer(srv -> hand(cone, screen, crushDrives.get(3), crushDrives.get(2), crushDrives.get(1)));
+		ticks(60);
+		server.runOnServer(srv -> hand(jaw, crushDrives.get(0)));
+		ticks(60);
+	}
+
+	/**
+	 * {@code circuit_loop}: the screen and the cone in closed circuit (Crushing.SCREEN, Crushing.CONE): the camera rounds them at a
+	 * constant rate, two whole turns, so any one turn cut from the middle ends on the frame it began with. The circuit runs for a minute
+	 * first, so the belts carry their steady loads; the screen's and the cone's throughput are logged each second.
+	 */
+	private void circuitLoop() {
+		require(waitFor(3600, level -> screen.running() && cone.running()), "the screen and the cone should run: " + screen.status() + " | " + cone.status());
+		ticks(1200);
+		int turn = 320;
+		double cx = CRUSH[0] + 5.5, cy = CRUSH[1] + 2.5, cz = 5.5;
+		IntFunction<Cam> path = t -> {
+			double a = Math.toRadians(205 + 360.0 * t / turn);
+			return cam(cx + Math.sin(a) * 14, cy + 6.5, cz + Math.cos(a) * 14, cx, cy, cz);
+		};
+		film("circuit_loop", 2 * turn, path, (level, t) -> {
+			if (t % 20 == 0) {
+				event("screen " + screen.status() + (screen.running() ? " [running]" : "") + " | cone " + cone.status() + (cone.running() ? " [running]" : "")
+						+ " | screen hold " + f0(screen.hold().total()) + " kg, cone hold " + f0(cone.hold().total()) + " kg");
+			}
+		});
 	}
 
 	/** The dump station as dump-station.md lays it, the track on an embankment over the pocket, the bins east and west of the sorter. */
