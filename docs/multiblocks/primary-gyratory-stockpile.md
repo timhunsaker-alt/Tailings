@@ -140,7 +140,7 @@ Decisions in [../questions/p7-pit-line.md](../questions/p7-pit-line.md) (#1-#19;
   did not work on the pile as this spec says (stockpile rock stopped its blade, and it laid muck). It now takes stockpile rock with its
   crushed rock, the slope rolling into its cut, and lays it back as stockpile rock while its blade holds nothing else. Game test
   `p7_stockpile_doze`: the three-feeder pile drawn to NO FEED (34-35 % live), then twelve pushes into the middle feeder's drawhole from
-  the bench take it to 40-44 % live.
+  the bench take it to 41-49 % live.
 
 ## Sources
 - A current primary gyratory crusher maker's brochure (2018): the 42-65, 120 t, 1,066 mm feed opening, 450 kW, 2,354-3,362

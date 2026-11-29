@@ -406,7 +406,11 @@ final class PitLineGameTests {
 				fedAgain[0]++;
 			}
 			if (backTicks[0] > 0) {
-				if (--backTicks[0] == 0 && passes[0] < 12) {
+				// it backs 8 m off the drawhole's edge to the dead pile's face (10 s at most), and goes again
+				if (--backTicks[0] == 0 || PitHaulGameTests.relX(helper, d) >= 26.5 + 8) {
+					backTicks[0] = 0;
+				}
+				if (backTicks[0] == 0 && passes[0] < 12) {
 					d.testDrive(FORWARD);
 				}
 				if (backTicks[0] == 0 && passes[0] >= 12) {
@@ -427,7 +431,7 @@ final class PitLineGameTests {
 				// the drawhole's edge: the opening is at x 19-20, the blade's lip 4.4 m ahead of its middle; it stops there and backs off,
 				// leaving the load in front, as an operator works a draw-down cone
 				passes[0]++;
-				backTicks[0] = passes[0] >= 12 ? 80 : 50;   // the last time it backs well off the rim
+				backTicks[0] = 200;
 				d.testDrive(BACK);
 			}
 		});

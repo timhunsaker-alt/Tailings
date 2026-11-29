@@ -23,6 +23,7 @@ planning the dozer short. Format as in `README.md` here.
 - **Chosen:** no new rule. The dozer cannot climb a 37-degree slope (it climbs a 1-block step and a 40 % ramp), so it works at the
   bench's level from outside the pile: it cuts the dead pile's toe, the slope rolls into the cut, and it pushes the load to the edge of a
   feeder's drawhole. At the opening it is at a crest and pushes the load over; short of it the operator reverses and the load is left in
-  front, rolling into the draw-down cone.
-- **Measured** (`p7_stockpile_doze`, five runs): the three-feeder pile drawn to NO FEED is 34-35 % live; twelve pushes along the middle
-  feeder's line take it to 40-44 %.
+  front, rolling into the draw-down cone. The scene's operator stops with the blade 4.4 m short of the opening, backs 8 m to the dead
+  pile's face and goes again.
+- **Measured** (`p7_stockpile_doze`, four runs): the three-feeder pile drawn to NO FEED is 34-35 % live; twelve pushes along the middle
+  feeder's line take it to 41-49 %.

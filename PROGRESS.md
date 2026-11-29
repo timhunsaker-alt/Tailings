@@ -7,7 +7,7 @@ Newest first. Everything below is on `main` and ships in 0.1.0, the first public
 A bug found while planning the dozer short: the track dozer could not work the stockpile (stockpile rock stopped its blade, and it
 laid muck the feeders do not draw). It now takes stockpile rock with its crushed rock and lays it back as stockpile rock while its
 blade holds nothing else (`PitLoad.crushed`, saved as `blade_crushed`); cutting the pile's toe, the slope rolls into the cut. Scene
-`p7_stockpile_doze`: 34-35 % live after the draw-down, 40-44 % after twelve pushes. Decisions in docs/questions/dozer-stockpile.md.
+`p7_stockpile_doze`: 34-35 % live after the draw-down, 41-49 % after twelve pushes. Decisions in docs/questions/dozer-stockpile.md.
 
 ## Tim's answers on the smelter: the tankhouse on Wildcatter's rectifier, concentrate feed tags (2026-11-22, branch `tankhouse-rectifier`)
 
