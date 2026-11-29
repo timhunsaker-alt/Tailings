@@ -2,6 +2,13 @@
 
 Newest first. Everything below is on `main` and ships in 0.1.0, the first public release (2026-11-19); the full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
 
+## The dozer on the coarse-ore stockpile (2026-11-28, branch `dozer-stockpile`)
+
+A bug found while planning the dozer short: the track dozer could not work the stockpile (stockpile rock stopped its blade, and it
+laid muck the feeders do not draw). It now takes stockpile rock with its crushed rock and lays it back as stockpile rock while its
+blade holds nothing else (`PitLoad.crushed`, saved as `blade_crushed`); cutting the pile's toe, the slope rolls into the cut. Scene
+`p7_stockpile_doze`: 34-35 % live after the draw-down, 40-44 % after twelve pushes. Decisions in docs/questions/dozer-stockpile.md.
+
 ## Tim's answers on the smelter: the tankhouse on Wildcatter's rectifier, concentrate feed tags (2026-11-22, branch `tankhouse-rectifier`)
 
 The tankhouse is a Wildcatter DC cell load (72 cells, 20.5 kA, 21.6 V) driven by a Wildcatter 4.16 kV rectifier set against it; its own

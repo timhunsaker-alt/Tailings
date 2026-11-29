@@ -16,6 +16,12 @@ It requires Wildcatter 0.10.2.
   submerged arc furnace (ferrosilicon), and the nitric acid unit and emulsion blender (blasting).
 - New check scene `quest_items_reachable`: every quest's items can be made with only its prerequisites done.
 
+### The dozer on the stockpile
+
+- **Fixed:** the track dozer can doze the coarse-ore stockpile's dead rock into a drawhole, as the spec says: stockpile rock went into
+  its blade as "blocked", and what it laid was muck the reclaim feeders would not draw. It now carries the crushed rock and lays it back
+  as stockpile rock (a blade with muck or soil in it lays muck). New scene `p7_stockpile_doze`.
+
 ### Concentrate to metal
 
 - **A copper smelter line:** concentrate dryer, flash smelting furnace, Peirce-Smith converter, anode furnace, anode casting wheel and

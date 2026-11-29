@@ -11,6 +11,11 @@ import java.util.Map;
 public final class PitLoad {
 	private final Map<String, Long> kilograms = new LinkedHashMap<>();
 	private final long rating;
+	/**
+	 * Crushed rock off the coarse-ore stockpile (primary-gyratory-stockpile.md, P7a): its rock lands as stockpile blocks, not muck, so a
+	 * dozer pushing the dead pile in leaves it crushed, where the reclaim feeders draw it. Kept by its holder (the dozer's blade).
+	 */
+	private boolean crushed;
 
 	public PitLoad(long ratingKg) {
 		this.rating = ratingKg;
@@ -102,6 +107,15 @@ public final class PitLoad {
 
 	public void clear() {
 		kilograms.clear();
+		crushed = false;
+	}
+
+	public boolean crushed() {
+		return crushed;
+	}
+
+	public void setCrushed(boolean crushed) {
+		this.crushed = crushed;
 	}
 
 	/** Tonnes, to one decimal, for readouts. */

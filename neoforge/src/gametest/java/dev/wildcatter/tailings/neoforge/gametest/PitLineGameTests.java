@@ -34,15 +34,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * the primary line from the surge pocket up the belt onto the pile; every part its spec size with its PLC points.
  */
 final class PitLineGameTests {
-	static final String[] SCENES = {"p7_gyratory_tip", "p7_gyratory_bridge", "p7_stockpile_cone", "p7_stockpile_live", "p7_stockpile_one", "p7_reclaim_rate", "p7_heavy_belt",
+	static final String[] SCENES = {"p7_gyratory_tip", "p7_gyratory_bridge", "p7_stockpile_cone", "p7_stockpile_live", "p7_stockpile_one", "p7_stockpile_doze", "p7_reclaim_rate", "p7_heavy_belt",
 			"p7_primary_line", "p7a_parts", "p7_sag_grind", "p7_sag_overload", "p7_pebble_off", "p7_cyclones", "p7b_parts"};
-	static final Map<String, Integer> TICKS = Map.of("p7_gyratory_tip", 800, "p7_gyratory_bridge", 1600, "p7_stockpile_cone", 3000, "p7_stockpile_live", 9000, "p7_stockpile_one", 9000,
+	static final Map<String, Integer> TICKS = Map.of("p7_gyratory_tip", 800, "p7_gyratory_bridge", 1600, "p7_stockpile_cone", 3000, "p7_stockpile_live", 9000, "p7_stockpile_one", 9000, "p7_stockpile_doze", 12000,
 			"p7_reclaim_rate", 1200, "p7_heavy_belt", 1200, "p7_primary_line", 1600, "p7a_parts", 200);
 	static final Map<String, Integer> MORE_TICKS = Map.of("p7_sag_grind", 1600, "p7_sag_overload", 800, "p7_pebble_off", 600, "p7_cyclones", 400, "p7b_parts", 200);
-	static final Map<String, Integer> PADDING = Map.of("p7_heavy_belt", 180, "p7_stockpile_cone", 60, "p7_stockpile_live", 60);
+	static final Map<String, Integer> PADDING = Map.of("p7_heavy_belt", 180, "p7_stockpile_cone", 60, "p7_stockpile_live", 60, "p7_stockpile_doze", 60);
 	/** Chunks each scene reaches from its origin: {x from, x to, z from, z to}. */
 	private static final Map<String, int[]> REACH = Map.of("p7_heavy_belt", new int[] {-1, 2, -1, 11}, "p7_gyratory_tip", new int[] {-1, 3, -1, 4},
-			"p7_primary_line", new int[] {-1, 3, -1, 4});
+			"p7_primary_line", new int[] {-1, 3, -1, 4}, "p7_stockpile_doze", new int[] {-1, 5, -1, 3});
 	static final Set<String> ALL = Set.of(SCENES);
 
 	private PitLineGameTests() {
@@ -54,6 +54,7 @@ final class PitLineGameTests {
 		out.accept("p7_stockpile_cone", wide("p7_stockpile_cone", PitLineGameTests::stockpileCone));
 		out.accept("p7_stockpile_live", wide("p7_stockpile_live", PitLineGameTests::stockpileLive));
 		out.accept("p7_stockpile_one", wide("p7_stockpile_one", PitLineGameTests::stockpileOne));
+		out.accept("p7_stockpile_doze", wide("p7_stockpile_doze", PitLineGameTests::stockpileDoze));
 		out.accept("p7_reclaim_rate", wide("p7_reclaim_rate", PitLineGameTests::reclaimRate));
 		out.accept("p7_heavy_belt", wide("p7_heavy_belt", PitLineGameTests::heavyBelt));
 		out.accept("p7_primary_line", wide("p7_primary_line", PitLineGameTests::primaryLine));
@@ -358,6 +359,98 @@ final class PitLineGameTests {
 			helper.assertTrue(live >= low && live <= high, Component.literal(low * 100 + " to " + high * 100 + " % of the pile is live, got " + live + " (" + after + " of " + before + " left)"));
 		});
 	}
+
+	/**
+	 * p7_stockpile_doze: the three-feeder pile drawn down to NO FEED, then a track dozer at the bench's level drives in from the east
+	 * along the middle feeder's line: it cuts the dead pile's toe (stockpile rock goes into its blade, crushed; the slope rolls into the
+	 * cut), pushes it to the crest of the middle feeder's opening and over, backs off and goes again. The feeder draws again and the share
+	 * of the pile reclaimed rises (primary-gyratory-stockpile.md: dozing the dead pile in; docs/questions/dozer-stockpile.md).
+	 */
+	private static void stockpileDoze(GameTestHelper helper) {
+		Tunnel t = tunnel(helper, new int[] {12, 18, 24}, false, true);
+		fill(helper, Blocks.STONE, 41, 64, 4, 9, 6, 30);   // the bench runs on east, where the dozer starts
+		t.drive().fastCycle(20);
+		for (PlantBlockEntity feeder : t.feeders()) {
+			feeder.fastCycle(20);
+		}
+		BlockPos tip = helper.absolutePos(new BlockPos(20, 30, 18));
+		for (int i = 0; i < 2000; i++) {
+			dev.wildcatter.tailings.pit.Loose.muck(helper.getLevel(), tip, TailingsBlocks.STOCKPILE_ROCK.defaultBlockState(), Map.of("minecraft:granite", 3));
+		}
+		int before = count(helper, TailingsBlocks.STOCKPILE_ROCK, 0, 40, 8, 30, 0, 40);
+		int[] quiet = {0};
+		int[] drained = {-1};
+		dev.wildcatter.tailings.entity.TrackDozerEntity[] dozer = {null};
+		boolean[] tookCrushed = {false}, blocked = {false}, braking = {false}, armed = {false};
+		int[] passes = {0}, backTicks = {0}, fedAgain = {0}, doneAt = {-1};
+		helper.onEachTick(() -> {
+			if (dozer[0] == null) {
+				boolean all = true;
+				for (PlantBlockEntity feeder : t.feeders()) {
+					all &= feeder.status().startsWith("NO FEED");
+				}
+				quiet[0] = all ? quiet[0] + 1 : 0;
+				if (quiet[0] > 100) {
+					drained[0] = count(helper, TailingsBlocks.STOCKPILE_ROCK, 0, 40, 8, 30, 0, 40);
+					System.out.printf("p7 doze: drawn down to NO FEED, %d of %d blocks drawn, %.1f %% live%n", before - drained[0], before, 100.0 * (before - drained[0]) / before);
+					dozer[0] = PitHaulGameTests.vehicle(helper, TailingsEntities.TRACK_DOZER, 46.5, 10, 18.5, 90F);
+					dozer[0].setFuel(dozer[0].tank());
+					dozer[0].testDrive(FORWARD);
+				}
+				return;
+			}
+			dev.wildcatter.tailings.entity.TrackDozerEntity d = dozer[0];
+			blocked[0] |= d.status().startsWith("blocked") || d.status().startsWith("hard rock");
+			tookCrushed[0] |= d.bladeBlocks() > 0 && d.load().crushed();
+			if (!t.feeders()[1].status().startsWith("NO FEED")) {
+				fedAgain[0]++;
+			}
+			if (backTicks[0] > 0) {
+				if (--backTicks[0] == 0 && passes[0] < 12) {
+					d.testDrive(FORWARD);
+				}
+				if (backTicks[0] == 0 && passes[0] >= 12) {
+					d.testDrive(FORWARD);   // forward on reverse is the brake
+					braking[0] = true;
+				}
+			} else if (braking[0]) {
+				if (d.speed() > -0.1) {
+					d.testDrive(STOP);
+					braking[0] = false;
+					doneAt[0] = (int) helper.getTick();
+				}
+			} else if (d.speed() > 0.5) {
+				armed[0] = true;   // going forward again: the next crest is this pass's
+			}
+			if (backTicks[0] == 0 && doneAt[0] < 0 && !braking[0] && armed[0] && (d.status().startsWith("at the crest") || PitHaulGameTests.relX(helper, d) <= 26.5)) {
+				armed[0] = false;
+				// the drawhole's edge: the opening is at x 19-20, the blade's lip 4.4 m ahead of its middle; it stops there and backs off,
+				// leaving the load in front, as an operator works a draw-down cone
+				passes[0]++;
+				backTicks[0] = passes[0] >= 12 ? 80 : 50;   // the last time it backs well off the rim
+				d.testDrive(BACK);
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(dozer[0] != null, Component.literal("the feeders draw until NO FEED" + describe(t.feeders())));
+			dev.wildcatter.tailings.entity.TrackDozerEntity d = dozer[0];
+			helper.assertTrue(!blocked[0], Component.literal("stockpile rock does not stop the blade: " + d.status()));
+			helper.assertTrue(passes[0] >= 12, Component.literal("it pushes to the crest and over again and again: pass " + passes[0] + ", " + PitHaulGameTests.where(helper, d)));
+			helper.assertTrue(tookCrushed[0], Component.literal("its blade holds the stockpile's crushed rock"));
+			helper.assertTrue(fedAgain[0] > 40, Component.literal("the middle feeder draws again: " + t.feeders()[1].status()));
+			helper.assertTrue(doneAt[0] >= 0 && helper.getTick() > doneAt[0] + 2000 && d.pouring() == 0, Component.literal("it backs off and the feeders draw what was pushed in: pouring " + d.pouring() + ", " + t.feeders()[1].status() + ", " + PitHaulGameTests.where(helper, d)));
+			int after = count(helper, TailingsBlocks.STOCKPILE_ROCK, 0, 40, 8, 30, 0, 40);
+			int muck = count(helper, TailingsBlocks.MUCK, 0, 40, 8, 30, 0, 40);
+			double liveBefore = (before - drained[0]) / (double) before, liveAfter = (before - after) / (double) before;
+			System.out.printf("p7 doze: after %d pushes %d of %d blocks drawn, %.1f %% live (%.1f %% before dozing), muck %d%n", passes[0], before - after, before, liveAfter * 100, liveBefore * 100, muck);
+			helper.assertTrue(muck == 0, Component.literal("what it pushed stays stockpile rock, no muck: " + muck));
+			helper.assertTrue(liveAfter > liveBefore + 0.03, Component.literal("dozing makes more of the pile live: " + liveBefore + " -> " + liveAfter));
+		});
+	}
+
+	private static final net.minecraft.world.entity.player.Input FORWARD = new net.minecraft.world.entity.player.Input(true, false, false, false, false, false, false);
+	private static final net.minecraft.world.entity.player.Input BACK = new net.minecraft.world.entity.player.Input(false, true, false, false, false, false, false);
+	private static final net.minecraft.world.entity.player.Input STOP = new net.minecraft.world.entity.player.Input(false, false, false, false, false, false, false);
 
 	/**
 	 * p7_reclaim_rate: two feeders feeding the belt past a belt weigher at its default 1,000 t/h each run at 500 t/h, and the weigher

@@ -348,10 +348,16 @@ public class TrackDozerEntity extends PitVehicleEntity {
 		pour(level, what, new dev.wildcatter.tailings.pit.Pouring.Spec(start, lip, land, window, Math.max(4, setting), end == 0 ? (float) (BLADE_HALF * 2 + 1) : 1.2F));
 	}
 
-	/** Takes a loose block in the blade's way into the load, or spills it off the blade's end when the blade is full. */
+	/**
+	 * Takes a loose block in the blade's way into the load, or spills it off the blade's end when the blade is full. Stockpile rock goes
+	 * in with its crushed rock, as muck does (primary-gyratory-stockpile.md: the dozer pushes the dead pile in); a blade of nothing but
+	 * stockpile rock lays it back as stockpile rock, and anything else in it makes the load muck (docs/questions/dozer-stockpile.md). Cut
+	 * from under the pile's slope, the slope rolls into the gap by the stockpile's rule.
+	 */
 	private boolean take(ServerLevel level, BlockPos pos, BlockState state) {
 		PitLoad one = new PitLoad(Long.MAX_VALUE);
-		if (state.getBlock() == TailingsBlocks.MUCK && level.getBlockEntity(pos) instanceof MuckBlockEntity muck) {
+		boolean pile = state.getBlock() instanceof dev.wildcatter.tailings.block.StockpileRockBlock;
+		if ((state.getBlock() == TailingsBlocks.MUCK || pile) && level.getBlockEntity(pos) instanceof MuckBlockEntity muck) {
 			muck.kilograms().forEach(one::add);
 		} else {
 			String id = PitMass.dugAs(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
@@ -361,7 +367,12 @@ public class TrackDozerEntity extends PitVehicleEntity {
 			one.add(id, PitMass.kg(id));
 		}
 		level.removeBlock(pos, false);
+		if (pile) {
+			dev.wildcatter.tailings.block.StockpileRockBlock.stir(level, pos);
+		}
+		one.setCrushed(pile);
 		if (bladeBlocks < BLADE_BLOCKS) {
+			load.setCrushed(load.empty() ? pile : load.crushed() && pile);
 			one.contents().forEach(load::add);
 			bladeBlocks++;
 			refreshLoad();
@@ -475,7 +486,7 @@ public class TrackDozerEntity extends PitVehicleEntity {
 				load.take(id, Long.MAX_VALUE);
 				return;
 			}
-			level.setBlock(pos, TailingsBlocks.MUCK.defaultBlockState(), Block.UPDATE_ALL);
+			level.setBlock(pos, (load.crushed() ? TailingsBlocks.STOCKPILE_ROCK : TailingsBlocks.MUCK).defaultBlockState(), Block.UPDATE_ALL);
 			if (level.getBlockEntity(pos) instanceof MuckBlockEntity muck) {
 				muck.set(quarters);
 			}
@@ -881,6 +892,7 @@ public class TrackDozerEntity extends PitVehicleEntity {
 		}
 		bermHigh = Math.max(0, Math.min(2, input.getIntOr("berm_high", 1)));
 		bladeBlocks = input.getIntOr("blade_blocks", 0);
+		load.setCrushed(input.getBooleanOr("blade_crushed", false));
 		setLift(blade.lift());
 		int[] area = input.getIntArray("auto_area").orElse(new int[0]);
 		autoArea = area.length == 4 ? area : null;
@@ -905,6 +917,7 @@ public class TrackDozerEntity extends PitVehicleEntity {
 		output.putString("grade", grade.name());
 		output.putInt("berm_high", bermHigh);
 		output.putInt("blade_blocks", bladeBlocks);
+		output.putBoolean("blade_crushed", load.crushed());
 		if (autoArea != null) {
 			output.putIntArray("auto_area", autoArea);
 			output.putBoolean("auto_on", autoOn);
