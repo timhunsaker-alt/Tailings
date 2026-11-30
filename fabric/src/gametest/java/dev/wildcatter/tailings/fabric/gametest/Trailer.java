@@ -94,6 +94,7 @@ final class Trailer {
 	}
 
 	void run() {
+		context.getInput().resizeWindow(1440, 810);   // 16:9 (the channel trailer): films 2880 x 1620
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(20);
 			client.options.graphicsPreset().set(GraphicsPreset.FANCY);
