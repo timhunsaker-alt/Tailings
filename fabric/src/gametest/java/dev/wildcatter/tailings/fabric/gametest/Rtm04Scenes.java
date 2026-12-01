@@ -83,6 +83,11 @@ final class Rtm04Scenes {
 	private static final int PAD = 60;
 	private static final String SEED = System.getenv().getOrDefault("TAILINGS_TRAILER_SEED", "tailings");
 	private static final String LV = "wildcatter:cable_industrial";
+	/**
+	 * RTM04_SHORT=1: the magnet Short's films instead of the episode's ({@link #shortFilms()}), in a portrait window (540 x 960 points:
+	 * 1080 x 1920 films), in the morning sun, no card (the Short draws its readouts in the edit from the logged lines).
+	 */
+	private static final boolean SHORT = "1".equals(System.getenv("RTM04_SHORT"));
 
 	private final ClientGameTestContext context;
 	private TestServerContext server;
@@ -134,7 +139,7 @@ final class Rtm04Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(SHORT ? 540 : W, SHORT ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -147,7 +152,7 @@ final class Rtm04Scenes {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule do_mob_spawning false");
 			server.runCommand("weather clear");
-			server.runCommand("time set 1500");
+			server.runCommand(SHORT ? "time set 2500" : "time set 1500");   // the Short: a morning sun from the east, on the filmed side
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p 0 160 0");
@@ -158,6 +163,10 @@ final class Rtm04Scenes {
 				stage();
 				power();
 				warm();
+				if (SHORT) {
+					shortFilms();
+					return;
+				}
 				lineFilm();
 				spiralsFilm();
 				scavengerFilm();
@@ -1086,6 +1095,37 @@ final class Rtm04Scenes {
 				hand.discard();
 			}
 		});
+	}
+
+	// ---- the magnet Short (RTM04_SHORT=1) -----------------------------------------------------------------------------------------
+
+	/**
+	 * The magnet Short's films, no card, the separators' readouts logged twice a second: low along the three separators from the
+	 * rare-earth roll magnet (the opening, and the loop's end coming back to its first frame), close on each separator, the spiral bank
+	 * the sand comes from, and the whole dry mill from above.
+	 */
+	private void shortFilms() {
+		showCard(false);
+		Cam open = cam(11.5, 2.6, 28.5, 7, 1.6, 31.5);
+		Cam openEnd = cam(12, 3.2, 36.5, 7, 1.4, 38);
+		film("sands_open", 200, move(open, openEnd, 200), logged());
+		film("sands_rer", 240, move(cam(10.8, 2.4, 31.2, 7, 1.3, 31.2), cam(9.2, 2.0, 31.0, 7, 1.2, 31.2), 240), logged());
+		film("sands_ht", 160, move(cam(11, 4.2, 32.5, 7, 1.5, 34.5), cam(11, 3.4, 36.5, 7, 1.5, 34.5), 160), logged());
+		film("sands_irm", 160, move(cam(11, 3.0, 41.5, 7, 1.4, 38), cam(10.2, 2.6, 39, 7, 1.4, 38), 160), logged());
+		film("sands_spirals", 200, orbitAround(2, 2.5, 6, 9, 4.0, 110, -50, 200), logged());
+		film("sands_wide", 240, move(cam(18, 11, 24, 7, 1, 32), cam(19, 9, 42, 7, 1, 35), 240), logged());
+		film("sands_back", 200, move(cam(12, 5.5, 22.5, 7, 1.2, 28), open, 200), logged());
+	}
+
+	/** Each half second: the separators' states and what each has paid (the Short's numbers come from these lines). */
+	private Beat logged() {
+		return (level, t) -> {
+			if (t % 10 == 0) {
+				event(String.format(Locale.ROOT, "RER %s | ilmenite %.1f kg | HT %s | rutile %.2f kg | IRM %s | monazite %.2f kg | zircon %.1f kg | rer feed %.0f kg",
+						rer.status(), won(rer, Mineral.ILMENITE), ht.status(), won(ht, Mineral.RUTILE), irm.status(), won(irm, Mineral.MONAZITE),
+						won(irm, Mineral.ZIRCON), rer.hmc().total()));
+			}
+		};
 	}
 
 	private void setFilm() {
