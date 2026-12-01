@@ -102,6 +102,11 @@ final class Rtm05Scenes {
 	private volatile boolean filmingReagents;
 	// the pit row
 	private PlantBlockEntity rsrc, rtank, rblower, rthick, rfilter;
+	/**
+	 * RTM05_SHORT=1: the flotation Short's films after the set-up instead of the episode's, in a portrait window (540 x 960 points:
+	 * 1080 x 1920 films), in the morning sun, no card (the Short draws its readouts from the logged lines).
+	 */
+	private static final boolean SHORT = "1".equals(System.getenv("RTM05_SHORT"));
 	private final PlantBlockEntity[] cells = new PlantBlockEntity[8], cols = new PlantBlockEntity[2];
 	private BlockPos rowChest, rowFilterChest, rowFilterHopper;
 	private int rowIngotsTaken, smallIngotsTaken;
@@ -130,7 +135,7 @@ final class Rtm05Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(SHORT ? 540 : W, SHORT ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -143,7 +148,7 @@ final class Rtm05Scenes {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule do_mob_spawning false");
 			server.runCommand("weather clear");
-			server.runCommand("time set 1500");
+			server.runCommand(SHORT ? "time set 2500" : "time set 1500");
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p 0 160 0");
@@ -154,6 +159,10 @@ final class Rtm05Scenes {
 				stage();
 				power();
 				warm();
+				if (SHORT) {
+					shortFilms();
+					return;
+				}
 				if (wanted("rtm05_bank") || wanted("rtm05_bank_close")) {
 					bankFilms();
 				}
@@ -190,6 +199,9 @@ final class Rtm05Scenes {
 	}
 
 	private static boolean wanted(String id) {
+		if (SHORT) {
+			return id.startsWith("flot_");
+		}
 		String only = System.getenv("RTM05_SHOTS");
 		return only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(id);
 	}
@@ -1279,5 +1291,34 @@ final class Rtm05Scenes {
 			card(l.toArray(String[]::new));
 		});
 		showCard(false);
+	}
+
+	// ---- the flotation Short (RTM05_SHORT=1) --------------------------------------------------------------------------------------
+
+	/**
+	 * The flotation Short's films, no card, the row logged twice a second: close over cell 1's froth (the opening, and the loop's end
+	 * coming back to its first frame), low along the row of eight, the row from above, and home to the opening pose.
+	 */
+	private void shortFilms() {
+		waitFor(2400, level -> floating() >= 8);
+		log("cells floating before the Short's films: " + server.computeOnServer(srv -> floating()));
+		showCard(false);
+		Cam open = cam(-1.5, 10.5, 10.5, 3.5, 5.6, 15.5);
+		Cam openEnd = cam(-0.5, 9.2, 13, 3.5, 5.6, 15.5);
+		film("flot_open", 200, move(open, openEnd, 200), rowLogged());
+		film("flot_froth", 240, orbitAround(o, 3.5, 5.6, 15.5, 6.5, 4.5, 250, 70, 240), rowLogged());
+		film("flot_row", 300, move(cam(-7, 9, 6, 4, 4, 36), cam(-7, 9, 30, 4, 4, 62), 300), rowLogged());
+		film("flot_high", 240, move(cam(-16, 32, 4, 4, 2, 40), cam(-12, 28, 56, 4, 2, 50), 240), rowLogged());
+		film("flot_back", 200, move(cam(-8, 16, 4, 3.5, 5, 18), open, 200), rowLogged());
+	}
+
+	/** Each half second: how many of the eight cells float, cell 1's state and the copper the row has paid. */
+	private Beat rowLogged() {
+		return (level, t) -> {
+			if (t % 10 == 0) {
+				event(String.format(Locale.ROOT, "ROW floating %d of 8 | cell 1 %s | cell 8 %s | row paid %.1f ingots", floating(), cells[0].status(), cells[7].status(),
+						ingots(level, true)));
+			}
+		};
 	}
 }
