@@ -66,6 +66,11 @@ final class Rtm02Scenes {
 	private static final int PAD = 60;
 	private static final String SEED = System.getenv().getOrDefault("TAILINGS_TRAILER_SEED", "tailings");
 	private static final String MV = "wildcatter:cable_mv", LV = "wildcatter:cable_industrial", DUCT = "wildcatter:bus_duct_gen";
+	/**
+	 * RTM02_SHORT=1: the pebble crusher Short's films after the episode's set-up (the episode's films run unfilmed), in a portrait
+	 * window (540 x 960 points: 1080 x 1920 films), in the morning sun, no card (the Short draws its readouts from the logged lines).
+	 */
+	private static final boolean SHORT = "1".equals(System.getenv("RTM02_SHORT"));
 	private static final int PILE = Integer.parseInt(System.getenv().getOrDefault("RTM02_PILE", "2500"));
 	/** The SAG feed belt's last cell, over the SAG's feed end; the SAG's base. */
 	private static final int B = 2, Z0 = 200 + 3 * (B + 10);
@@ -105,6 +110,9 @@ final class Rtm02Scenes {
 	}
 
 	private static boolean wanted(String id) {
+		if (SHORT) {
+			return id.startsWith("pebble_");
+		}
 		String only = System.getenv("RTM02_SHOTS");
 		return only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(id);
 	}
@@ -128,7 +136,7 @@ final class Rtm02Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(SHORT ? 540 : W, SHORT ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -141,7 +149,7 @@ final class Rtm02Scenes {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule do_mob_spawning false");
 			server.runCommand("weather clear");
-			server.runCommand("time set 1500");
+			server.runCommand(SHORT ? "time set 2500" : "time set 1500");
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p 0 160 0");
@@ -154,6 +162,10 @@ final class Rtm02Scenes {
 				sagStart();
 				ballStart();
 				feedUp();
+				if (SHORT) {
+					shortFilms();
+					return;
+				}
 				sagWide();
 				sagCharge();
 				pebbles();
@@ -1207,5 +1219,45 @@ final class Rtm02Scenes {
 				"Turbine B, the ball mill: " + f1(mw(level, tb)) + " MW", "Two 16.5 MW gas turbine sets"));
 		showCard(false);
 		server.runOnServer(srv -> status("end", srv));
+	}
+
+	// ---- the pebble crusher Short (RTM02_SHORT=1) ---------------------------------------------------------------------------------
+
+	/**
+	 * The pebble crusher Short's films, no card, the SAG's rate logged twice a second: low over the pebble crusher's pit with the SAG
+	 * behind (the opening, and the loop's end coming back to its first frame), the turning SAG shell, the crusher switched OFF (the
+	 * SAG's rate falls by the bypass factor), the line from above, and the crusher back on, home to the opening pose.
+	 */
+	private void shortFilms() {
+		boolean normal = waitFor(6000, level -> charge(sag) >= PitLine.SAG_NORMAL_CHARGE_KG / 1000);
+		log("SAG at its normal charge before the Short's films: " + normal + ", " + server.computeOnServer(srv -> f1(charge(sag))) + " t");
+		showCard(false);
+		Cam open = cam(29, 9, Z0 + 2, 13, 3, Z0 + 10);
+		Cam openEnd = cam(25, 7.5, Z0 + 6, 13, 3, Z0 + 10);
+		film("pebble_open", 200, move(open, openEnd, 200), sagLogged());
+		film("pebble_shell", 200, move(cam(20, 7, Z0 + 1, 6, 6, Z0 + 7), cam(19, 6, Z0 + 12, 6, 6, Z0 + 7), 200), sagLogged());
+		film("pebble_off", 300, move(cam(25, 9, Z0 + 5, 15, 0, Z0 + 11), cam(22, 6.5, Z0 + 8, 15, 0, Z0 + 11), 300), (level, t) -> {
+			if (t - PAD == 60) {
+				setHoa(pebble, "OFF");
+				event("pebble crusher to OFF: BYPASSED");
+			}
+			sagLogged().at(level, t);
+		});
+		film("pebble_wide", 240, move(cam(42, 30, Z0 - 18, 10, 4, Z0 + 12), cam(38, 20, Z0 + 30, 10, 4, Z0 + 14), 240), sagLogged());
+		server.runOnServer(srv -> {
+			setHoa(pebble, "HAND");
+			event("pebble crusher back to HAND");
+		});
+		waitFor(2400, level -> charge(sag) <= PitLine.SAG_NORMAL_CHARGE_KG / 1000 + 1 && sagTph() > 990);
+		film("pebble_back", 200, move(cam(30, 14, Z0 - 6, 12, 3, Z0 + 8), open, 200), sagLogged());
+	}
+
+	/** Each half second: the SAG's rate, its charge and the pebble crusher's switch (the Short's numbers come from these lines). */
+	private Beat sagLogged() {
+		return (level, t) -> {
+			if (t % 10 == 0) {
+				event(String.format(Locale.ROOT, "SAG %.0f t/h | charge %.1f t | pebble crusher %s | %s", sagTph(), charge(sag), hoa(pebble), sag.status()));
+			}
+		};
 	}
 }
