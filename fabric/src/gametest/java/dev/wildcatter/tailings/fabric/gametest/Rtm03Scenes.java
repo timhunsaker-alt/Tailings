@@ -85,6 +85,12 @@ final class Rtm03Scenes {
 	private static final String SEED = System.getenv().getOrDefault("TAILINGS_TRAILER_SEED", "tailings");
 	private static final String LV = "wildcatter:cable_industrial";
 	/** The stations, from the site's origin: the dump's track (rail level), the crushing circuit, the DMS, the X-ray sorter, the crafting table. */
+	/**
+	 * RTM03_SHORT=1: the dense-medium and X-ray sorter Shorts' films instead of the episode's (the dump, crushing and crafting films
+	 * are skipped), in a portrait window (540 x 960 points: 1080 x 1920 films), in the morning sun, no card (each Short draws its
+	 * readouts from the logged lines).
+	 */
+	private static final boolean SHORT = "1".equals(System.getenv("RTM03_SHORT"));
 	private static final int[] RAIL = {0, 3, 0}, CRUSH = {70, 1, 0}, DMS = {130, 0, 0}, XRT = {180, 0, 0}, TABLE = {110, 0, -30};
 
 	private final ClientGameTestContext context;
@@ -146,6 +152,9 @@ final class Rtm03Scenes {
 	}
 
 	private static boolean wanted(String id) {
+		if (SHORT) {
+			return id.startsWith("dms_") || id.startsWith("xrt_");
+		}
 		String only = System.getenv("RTM03_SHOTS");
 		return only == null || only.isBlank() || java.util.Arrays.asList(only.split(",")).contains(id);
 	}
@@ -174,7 +183,7 @@ final class Rtm03Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(SHORT ? 540 : W, SHORT ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -187,7 +196,7 @@ final class Rtm03Scenes {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule do_mob_spawning false");
 			server.runCommand("weather clear");
-			server.runCommand("time set 1500");
+			server.runCommand(SHORT ? "time set 2500" : "time set 1500");
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p 0 160 0");
@@ -197,6 +206,11 @@ final class Rtm03Scenes {
 			try {
 				stage();
 				power();
+				if (SHORT) {
+					dmsShort();
+					xrtShort();
+					return;
+				}
 				dumpFilm();
 				sorterScreen();
 				chokeFilm();
@@ -1323,5 +1337,93 @@ final class Rtm03Scenes {
 			card(l.toArray(String[]::new));
 		});
 		showCard(false);
+	}
+
+	// ---- the dense-medium and X-ray sorter Shorts (RTM03_SHORT=1) ------------------------------------------------------------------
+
+	/**
+	 * The dense-medium Short: close on the DMS module at the default medium (SG 2.75), round it, the medium stepped up to 2.90 on
+	 * camera (diorite and tin ore start to float), then back to 2.75 off camera and home to the opening pose for the loop.
+	 */
+	private void dmsShort() {
+		waitFor(3600, level -> module.running());
+		server.runOnServer(srv -> module.dms().setMedium(DenseMedium.SG_DEFAULT));
+		ticks(400);
+		showCard(false);
+		double mx = DMS[0] + 4;
+		Cam open = cam(mx + 9, 9, 17, mx, 5.5, 7);
+		Cam openEnd = cam(mx + 7, 8, 14, mx, 5.5, 7);
+		film("dms_open", 200, move(open, openEnd, 200), dmsLogged());
+		film("dms_orbit", 240, orbitAround(mx, 4, 7, 13, 5, 40, 70, 240), dmsLogged());
+		film("dms_step", 300, move(cam(mx - 9, 8, 15, mx, 5, 7), cam(mx - 7, 7, 12, mx, 5, 7), 300), (level, t) -> {
+			int s = t - PAD;
+			if (s >= 40 && s % 30 == 10 && module.dms().medium() < 2.899) {
+				event(module.stepMedium());
+			}
+			dmsLogged().at(level, t);
+		});
+		film("dms_low", 200, move(cam(mx + 14, 3, 0, mx, 4, 8), cam(mx + 12, 2.5, 6, mx, 4, 8), 200), dmsLogged());
+		server.runOnServer(srv -> {
+			module.dms().setMedium(DenseMedium.SG_DEFAULT);
+			event("medium back to " + module.dms().medium());
+		});
+		ticks(300);
+		film("dms_back", 200, move(cam(mx + 13, 14, 22, mx, 5, 7), open, 200), dmsLogged());
+	}
+
+	/** Each half second: the medium, the share floating, and each rock's density and side (the Short's numbers come from these lines). */
+	private Beat dmsLogged() {
+		return (level, t) -> {
+			if (t % 10 == 0) {
+				double medium = module.dms().medium();
+				StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "DMS medium %.2f | floating %s", medium,
+						Double.isNaN(floatShare) ? "-" : String.format(Locale.ROOT, "%.0f %%", floatShare * 100)));
+				for (Rock r : DMS_ROCKS) {
+					b.append(String.format(Locale.ROOT, " | %s %.2f %s", r.displayName(), DenseMedium.pieceSg(r), DenseMedium.sinks(r, medium) ? "sinks" : "floats"));
+				}
+				event(b.toString());
+			}
+		};
+	}
+
+	/**
+	 * The X-ray sorter Short: close on the sorter at its default threshold (Zeff 12.0), along its belt where the ejectors fire, the
+	 * product and waste belts, and home to the opening pose for the loop. The threshold is not touched.
+	 */
+	private void xrtShort() {
+		waitFor(3600, level -> xrt.running());
+		server.runOnServer(srv -> {
+			for (int i = 0; i < 12 && !(xrt.xrtStep() == XrtSorting.DEFAULT_STEP && !xrt.xrtReverse()); i++) {
+				xrt.stepThreshold();
+			}
+			log("threshold for the Short: " + XrtSorting.describe(xrt.xrtStep(), xrt.xrtReverse()));
+		});
+		ticks(300);
+		showCard(false);
+		double sx = XRT[0] + 4;
+		Cam open = cam(sx + 8, 7, 14, sx, 4, 5);
+		Cam openEnd = cam(sx + 6, 6, 11, sx, 4, 5);
+		film("xrt_open", 200, move(open, openEnd, 200), xrtLogged());
+		film("xrt_belt", 240, move(cam(sx + 5, 5, 0, sx, 3.5, 5), cam(sx + 4, 4.2, 9, sx, 3.5, 5), 240), xrtLogged());
+		film("xrt_split", 240, orbitAround(sx, 3, 5, 12, 6, 200, 60, 240), xrtLogged());
+		film("xrt_wide", 240, move(cam(sx + 18, 16, 24, sx, 3, 4), cam(sx + 20, 12, -8, sx, 3, 4), 240), xrtLogged());
+		film("xrt_back", 200, move(cam(sx + 14, 12, 20, sx, 4, 5), open, 200), xrtLogged());
+	}
+
+	/** Each half second: the threshold, the share to product, and each rock's Zeff and side. */
+	private Beat xrtLogged() {
+		return (level, t) -> {
+			if (t % 10 == 0) {
+				int step = xrt.xrtStep();
+				boolean rev = xrt.xrtReverse();
+				StringBuilder b = new StringBuilder(String.format(Locale.ROOT, "XRT threshold %.1f%s | product %s | product %.0f kg | waste %.0f kg",
+						XrtSorting.THRESHOLDS[step], rev ? " REVERSE" : "", Double.isNaN(productShare) ? "-" : String.format(Locale.ROOT, "%.0f %%", productShare * 100),
+						xrt.xrt().productKg(), xrt.xrt().wasteKg()));
+				for (Rock r : XRT_ROCKS) {
+					b.append(String.format(Locale.ROOT, " | %s %.1f %s", r.displayName(), XrtSorting.pieceZeff(r), XrtSorting.over(r, step) != rev ? "PRODUCT" : "waste"));
+				}
+				event(b.toString());
+			}
+		};
 	}
 }
