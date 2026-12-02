@@ -93,6 +93,11 @@ final class Hi05Scenes {
 	private static final String WATER = "wildcatter:pipe";
 	/** The ridge's east side, cut away for the section films: from this column east of the cutterhead's main cell. */
 	private static final int EAST = 8;
+	/**
+	 * HI05_SHORT=1: the shaded TBM Short's films instead of the episode's ({@link #shortFilms()}), in a portrait window (540 x 960
+	 * points: 1080 x 1920 films), in the morning sun (Tim 2026-11-29: "I want to see the tunnel boring machine with the shaders next").
+	 */
+	private static final boolean SHORT = "1".equals(System.getenv("HI05_SHORT"));
 
 	private final ClientGameTestContext context;
 	private TestServerContext server;
@@ -136,7 +141,7 @@ final class Hi05Scenes {
 			// frame a tick: every film after that would draw at half speed (Rock to Metal episode 9). Throttle only when minimized.
 			client.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
 		});
-		context.getInput().resizeWindow(W, H);
+		context.getInput().resizeWindow(SHORT ? 540 : W, SHORT ? 960 : H);
 		context.waitTicks(10);
 		guiWidth(720);
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
@@ -149,7 +154,7 @@ final class Hi05Scenes {
 			server.runCommand("gamerule advance_weather false");
 			server.runCommand("gamerule do_mob_spawning false");
 			server.runCommand("weather clear");
-			server.runCommand("time set 6000");
+			server.runCommand(SHORT ? "time set 2500" : "time set 6000");   // the Short: a morning sun from the east, on the cut-away side
 			server.runCommand("difficulty peaceful");
 			server.runCommand("gamemode spectator @p");
 			server.runCommand("tp @p 0 160 0");
@@ -163,6 +168,10 @@ final class Hi05Scenes {
 				power();
 				if (!System.getenv().getOrDefault("HI05_PROBE", "").isBlank()) {
 					probe();
+					return;
+				}
+				if (SHORT) {
+					shortFilms();
 					return;
 				}
 				portalFilm();
@@ -973,6 +982,77 @@ final class Hi05Scenes {
 				}
 			}
 		}
+	}
+
+	// ---- the shaded Short (HI05_SHORT=1) -------------------------------------------------------------------------------------------
+
+	/**
+	 * The shaded TBM Short's five films, no card (the Short captions in the edit; the card's lines are logged): Go pressed off camera;
+	 * the portal from the pad as the back-up goes in; inside the lined drive by its lamps (hanging lanterns under the crown, as a real
+	 * drive's lighting string, no night vision), the back-up dark ahead; then, with the ridge's east side cut away, the wheel cutting
+	 * the face close, the wheel whole, and the erector setting a ring.
+	 */
+	private void shortFilms() {
+		showCard(false);
+		server.runOnServer(srv -> ((DrillBlockEntity) srv.overworld().getBlockEntity(c.offset(3, 3, 3))).press(10, null));
+		ticks(60);
+		require(server.computeOnServer(srv -> machine(srv.overworld()) != null), "the machine should lift and run");
+		forward(12);
+		film("tbms_portal", 260, move(Cam.of(c, 16, 1.6, 24, 3.5, 5.5, -2), Cam.of(c, 9, 2.0, 12, 3.5, 5.0, -2), 260), logged());
+		forward(60);
+		server.runOnServer(srv -> lanterns(srv.overworld()));
+		ticks(20);
+		film("tbms_bore", 260, move(Cam.of(c, 3.5, 3.4, 2, 3.5, 3.0, -40), Cam.of(c, 3.5, 3.2, -7, 3.5, 3.0, -45), 260), logged());
+		openSection();
+		front = server.computeOnServer(srv -> Trailer.tbmFront(srv.overworld(), c));
+		film("tbms_face", 300, t -> {
+			double k = ease(t / 300.0);
+			return at(9.5 - 1.5 * k, 4.4, -5.0 + 0.6 * k, 3.8, 4.0, 0.5);
+		}, logged());
+		fullFace = true;
+		server.runOnServer(srv -> cutSection(srv.overworld()));
+		film("tbms_wheel", 240, t -> {
+			double k = ease(t / 240.0);
+			return at(7.5 - 1.5 * k, 4.2, -7.5 + 1.0 * k, 4.0, 4.0, 0);
+		}, logged());
+		fullFace = false;
+		film("tbms_rings", 420, t -> at(10.5, 5.0, 4.0, 2.0, 4.0, 3.0), logged());
+	}
+
+	/** The episode's beat, with the card's lines logged once a second (the Short's numbers come from them). */
+	private Beat logged() {
+		Beat b = beat();
+		return (level, t) -> {
+			b.at(level, t);
+			if (t % 20 == 0) {
+				event(String.join(" | ", card(level)));
+			}
+		};
+	}
+
+	/**
+	 * A drive's lighting string: a hanging lantern under the crown every 3 m, from just inside the portal to clear of the muck train
+	 * behind the back-up (nothing that moves passes under them after). Placed without neighbour updates.
+	 */
+	private void lanterns(ServerLevel level) {
+		int fz = (int) Math.floor(Trailer.tbmFront(level, c)) - c.getZ();
+		int placed = 0;
+		for (int z = -2; z >= fz + 38; z -= 3) {
+			for (int x : new int[] {3}) {
+				for (int y = 2; y <= 10; y++) {
+					BlockPos at = c.offset(x, y, z);
+					if (!level.getBlockState(at).isAir()) {
+						BlockPos lamp = at.below();
+						if (level.getBlockState(lamp).isAir()) {
+							level.setBlock(lamp, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), Block.UPDATE_CLIENTS);
+							placed++;
+						}
+						break;
+					}
+				}
+			}
+		}
+		log("lanterns: " + placed + " under the crown, z -2 to " + (fz + 38) + " (front at " + fz + ")");
 	}
 
 	// ---- the films ----------------------------------------------------------------------------------------------------------------
