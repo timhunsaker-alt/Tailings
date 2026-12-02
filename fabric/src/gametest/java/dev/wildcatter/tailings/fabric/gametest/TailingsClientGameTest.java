@@ -198,6 +198,11 @@ public class TailingsClientGameTest implements FabricClientGameTest {
 			new Batch4Scenes(context).run();
 			return;
 		}
+		// the TikTok trailer's shaded portrait films: their own real world, only when named
+		if ("tiktok".equals(System.getenv("TAILINGS_ONLY"))) {
+			new TikTokTrailer(context).run();
+			return;
+		}
 		// the trailer's shots: their own real world, only when named
 		if ("trailer".equals(System.getenv("TAILINGS_ONLY"))) {
 			new Trailer(context).run();
