@@ -188,6 +188,11 @@ public class TailingsClientGameTest implements FabricClientGameTest {
 			new Hi07Scenes(context).run();
 			return;
 		}
+		// the crusher short's footage (the gyratory from the bottom, among its conveyors): its own real world, only when named
+		if ("crusherShort".equals(System.getenv("TAILINGS_ONLY"))) {
+			new CrusherShort(context).run();
+			return;
+		}
 		// shorts batch 4's footage (TBM, rock to concentrate, the hoist): their own real world, only when named
 		if ("batch4".equals(System.getenv("TAILINGS_ONLY"))) {
 			new Batch4Scenes(context).run();
