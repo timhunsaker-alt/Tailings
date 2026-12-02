@@ -2,7 +2,7 @@
 
 All notable changes are the merged pull requests on `main`. Dates are the merge dates in the repository history.
 
-## [0.2.1] - unreleased
+## [0.3.0] - 2026-12-01
 
 It requires Wildcatter 0.10.2.
 
@@ -21,10 +21,15 @@ It requires Wildcatter 0.10.2.
 - **A copper smelter line:** concentrate dryer, flash smelting furnace, Peirce-Smith converter, anode furnace, anode casting wheel and
   electrorefining tankhouse, from the pressure filter's copper to 400 kg anodes and 57 kg cathodes; a blast furnace melts a cathode
   to two copper ingots. The furnaces' off-gas goes by pipe to Wildcatter's acid plant. It pays 97.5 % of the copper.
+- **The tankhouse is a DC cell load** on a Wildcatter rectifier set (72 cells at 20.5 kA): it plates by Faraday from the current it
+  gets and reads NO DC without one. Its own motor is the 45 kW electrolyte pumps.
+- The copper anode and cathode have Ludo icons in place of the placeholders.
 - **The filter's direct copper is the shortcut:** in a new world it pays 85 % (world rule `copper_shortcut`); existing worlds are
   unchanged.
 - **Fixed:** the by-product plant could never get pentlandite or molybdenite concentrate (it was never made); the filter now packs
-  them, and cobaltite and platinum, and each concentrate of a Wildcatter mineral crafts into that mineral.
+  them, and cobaltite and platinum, and each concentrate of a Wildcatter mineral crafts into that mineral. Molybdenite and scheelite
+  concentrate are in Wildcatter's moly roaster and scheelite feed tags.
+- **The by-product plant takes its items from a hopper on its top**, as a hand puts them in.
 
 ### Heavy Iron fixes (2026-11-22)
 
@@ -43,6 +48,27 @@ It requires Wildcatter 0.10.2.
   5 x 5 raise back up (a metre each 60 s), its rock falling into the drive; 400 kW from the medium-voltage tier.
 - **The muck pile slumps:** after a shot the broken face rolls down to its 37 degree angle of repose instead of standing as a wall.
 
+### Heavy Iron, second pass (2026-11-23 to 2026-11-24)
+
+- **The dozer's autopilot:** mark an area with two DOZE AREA survey stakes and start it from the survey book; the dozer spreads it in
+  blade-wide lanes at 3.5 km/h on its own diesel, waits for anything in its way and stops out of fuel, stuck or at a crest. Take the
+  cab and you drive. A dozer's tracks compact the dry stack's cake; loose cake at the top of a 2 m edge slides off to 37 degrees.
+- **The tailings filter press works in whole batches:** it holds its fill until the chambers hold a full 15 t cake, then opens and
+  drops it in slabs, plate by plate. The load-out bin shows its level in sight windows with 100 t marks.
+- **The cage on its own winder:** a single-drum service winder beside the hoist house, its own rope and sheave and a 160 kW motor on
+  the medium-voltage tier; the skips and the cage no longer wait for each other.
+- **A bottom-dump car empties over a second** instead of in one tick; the dump pocket shows its fill.
+- **More drawn:** a trailing cable hangs off a crest in a curve; the blasthole drill's air hose; larger flyrock fragments with trails;
+  the muck pile drawn rounded; the TBM's bore with rounded lower corners where the floor is flat; the raise borer's reamer and pilot
+  in view; the measuring flask's fill in sight windows; the skip's pour runs down its chute, each hoist rope on its own drum.
+
+### Fixes
+
+- **Reagents by hopper are counted:** a conditioning tank fed by a hopper read NO REAGENT with its hopper full (it counted only the
+  first kilogram of each stack). It now counts every item the hopper adds.
+- **A reclaim feeder switched OFF** no longer shares the belt weigher's setpoint: two running feeders now split 1,000 t/h between them,
+  not three ways.
+
 ### Machines you can see working
 
 - **The TBM's cutterhead turns** while it cuts (a wheel of disc cutters on the face, 6 rpm), and muck rides its conveyor gantry's
@@ -52,6 +78,13 @@ It requires Wildcatter 0.10.2.
 - **The X-ray sorter's rock:** pieces ride its belt; the ore is blown on to the product chute with a puff of air and the waste drops
   aside, in the share it is sending each way.
 - **A skip pours** its 3 t into the headframe bin at the dump, with the sound of it.
+- **The scavenger and cleaner banks** draw their froth on each of their four cells while they run.
+- **Thickeners drawn whole:** a concrete floor and clear water out to the overflow launder, muddy slurry over the bed, instead of a
+  black octagon with grass showing through.
+
+## [0.2.1] - 2026-11-20
+
+It requires Wildcatter 0.8.1.
 
 ### Slides you can watch
 
@@ -68,7 +101,7 @@ It requires Wildcatter 0.10.2.
 - **Hand dumping into a truck:** dump the dragline's bucket by hand over a haul truck and it loads the truck.
 - The dragline's cab readout is shorter.
 
-## [0.2.0] - unreleased
+## [0.2.0] - 2026-11-19
 
 It requires Wildcatter 0.8.1.
 
