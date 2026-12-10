@@ -22,6 +22,8 @@ public final class TailingsSounds {
 	public static final SoundEvent TBM_CUTTER = make("tbm_cutter");
 	public static final SoundEvent MINE_LOCOMOTIVE = make("mine_locomotive");
 	public static final SoundEvent MUCK_TIP = make("muck_tip");
+	/** A haul truck's hoist: the hydraulic pump's whine while its body rises or lowers (Tim, 2026-12-10). */
+	public static final SoundEvent TRUCK_HOIST = make("truck_hoist");
 	/** A highwall or spoil pile creeping: a deep ground groan (dragline-hand-control.md). */
 	public static final SoundEvent HIGHWALL_CREAK = make("highwall_creak");
 	/** Loose ground ravelling off a cracking face. */

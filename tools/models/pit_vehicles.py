@@ -722,7 +722,13 @@ def truck():
 		"The 100 t class haul truck at its real size, 10.0 x 6.2 x 5.2 m; its body tips about its rear hinge.", ["body"],
 		"\t\tModelPart body = root().getChild(BODY);\n"
 		"\t\tbody.xRot = -state.lift * 0.84F;   // the body tips to 48 degrees (proposed)\n"
-		"\t\tbody.getChild(\"load\").visible = state.loaded;", TRUCK_WHEELS)
+		"\t\t// the load thins as it pours out of the tail, its bottom on the body's floor\n"
+		"\t\tModelPart load = body.getChild(\"load\");\n"
+		"\t\tload.visible = state.fill > 0.02F;\n"
+		"\t\tload.yScale = Math.max(0.02F, Math.min(1F, state.fill));\n"
+		"\t\tload.y = -16F * (1F - load.yScale);\n"
+		"\t\t// and draws back toward the tail as it goes, so it slides out rather than vanishing (Tim, 2026-12-10)\n"
+		"\t\tload.zScale = 0.3F + 0.7F * Math.max(0F, Math.min(1F, state.fill));", TRUCK_WHEELS)
 
 
 def loader():

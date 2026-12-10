@@ -161,6 +161,7 @@ public final class PitLineStages {
 			}
 			if (part.pit().bridged()) {
 				part.want();
+				part.showFeed(0, "");
 				part.say(String.format("BRIDGED: a boulder jams the bowl; the rock breaker has worked on it %d of %d s", part.pit().breakTicks() / 20, PitLine.BREAK_SECONDS));
 				return;
 			}
@@ -181,20 +182,26 @@ public final class PitLineStages {
 				part.setChanged();
 			}
 			if (part.hold().isEmpty()) {
+				part.showFeed(0, "");
 				part.say("NO FEED: the pocket over the bowl is empty");
 				return;
 			}
 			part.want();
 			if (!part.running()) {
+				part.showFeed(0, "");
 				part.say("waiting for its motor");
 				return;
 			}
 			double max = Math.min(PitLine.kgPerTick(PitLine.GYRATORY_TPH) * part.strength(), surge.room());
 			if (max < 1e-6) {
+				part.showFeed(0, "");
 				part.say("FULL: the surge pocket under it is full");
 				return;
 			}
 			RockLoad taken = part.hold().take(max);
+			// what it crushed, sent to the client for its rock and dust (drawing only)
+			dev.wildcatter.tailings.rock.Rock main = taken.main();
+			part.showFeed(taken.total() / PitLine.kgPerTick(PitLine.GYRATORY_TPH), main == null ? "" : Feeds.blockId(main));
 			RockLoad crushed = new RockLoad();
 			taken.forEach((rock, size, kg) -> crushed.add(rock, SizeClass.CRUSHED, kg));
 			surge.receive(crushed);

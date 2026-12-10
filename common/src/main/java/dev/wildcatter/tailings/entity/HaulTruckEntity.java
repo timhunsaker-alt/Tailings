@@ -58,6 +58,15 @@ public class HaulTruckEntity extends PitVehicleEntity {
 		builder.define(DATA_FILL, -1F);
 	}
 
+	/** Client effects from a truck's client tick: its hoist's whine, the dust off its tail (set by the client; nothing on a server). */
+	public static final class Effects {
+		public static java.util.function.Consumer<HaulTruckEntity> truck = t -> {
+		};
+
+		private Effects() {
+		}
+	}
+
 	/** How full the body looks, 0 to 1. */
 	public float fill() {
 		float f = entityData.get(DATA_FILL);

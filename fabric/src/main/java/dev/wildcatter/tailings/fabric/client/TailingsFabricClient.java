@@ -21,6 +21,8 @@ public final class TailingsFabricClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		dev.wildcatter.tailings.entity.SoundingEntity.Hook.start = dev.wildcatter.tailings.client.EntitySound::start;
+		dev.wildcatter.tailings.block.PlantBlockEntity.Effects.gyratory = dev.wildcatter.tailings.client.CrusherEffects::tick;
+		dev.wildcatter.tailings.entity.HaulTruckEntity.Effects.truck = dev.wildcatter.tailings.client.TruckEffects::tick;
 		MenuScreens.register(DrillMenus.DRILL, DrillScreen::new);
 		MenuScreens.register(dev.wildcatter.tailings.block.PitPanelMenu.TYPE, dev.wildcatter.tailings.client.PitPanelScreen::new);
 		MenuScreens.register(DrillMenus.SORTER, dev.wildcatter.tailings.client.SorterScreen::new);

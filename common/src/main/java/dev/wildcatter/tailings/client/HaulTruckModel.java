@@ -433,5 +433,7 @@ public class HaulTruckModel extends EntityModel<PitVehicleRenderer.PitState> {
 		load.visible = state.fill > 0.02F;
 		load.yScale = Math.max(0.02F, Math.min(1F, state.fill));
 		load.y = -16F * (1F - load.yScale);
+		// and draws back toward the tail as it goes, so it slides out rather than vanishing (Tim, 2026-12-10)
+		load.zScale = 0.3F + 0.7F * Math.max(0F, Math.min(1F, state.fill));
 	}
 }

@@ -2,6 +2,27 @@
 
 Newest first. Everything below is on `main` and ships in 0.1.0, the first public release (2026-11-19); the full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
 
+## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
+
+Visual and sound only (Tim, 2026-12-10, for Shorts): throughput, recipes, power and inventories are unchanged.
+- **Gyratory:** the bowl is open (tools/models/pitline.py `ring`), and the mantle is drawn as a cone leaning 2.5 degrees about a pivot
+  low in the shell. The lean goes round at the eccentric's 150 rpm (2.5 a second) without the mantle turning, about 20 times the real
+  lean, so the head swings about 20 cm. While fed, fragments of the rock it crushes drop into the throat and shrink. The server sends
+  the feed's share of rated throughput (in tenths) and its rock's block, on change, at most every 2 s.
+- **Crusher particles** (`CrusherEffects`, client): the rock's block particles at the pinch, a dust plume over the bowl and fines
+  under the discharge, from the synced state. They follow the feed, fade from 16 to 64 m, halve at Decreased and stop at Minimal, with
+  40 a tick for all crushers together.
+- **Crusher sound:** its loop also plays while powered and empty, at 40 % volume and 0.82 pitch.
+- **Camera shake:** within 6 m of a running crusher's body; off with `cameraShake=false` in `config/tailings-client.properties`. It
+  uses NeoForge's ViewportEvent and, on Fabric, Tailings' first mixin (`CameraShakeMixin`).
+- **Haul truck:** the drawn body eases in and out of its 13 s tip, while the server's timing stays the same. Two telescopic hoist
+  cylinders are drawn by the renderer (`PitVehicleRenderer.hoist`), and the load draws back toward the tail as it thins.
+- **Truck effects** (`TruckEffects`, client): the carried rock's particles off the lip while load falls; chunks tumbling off the tail
+  in their own block's texture; and a dust puff where the first of it lands. There is a new loop, `truck_hoist` (Ludo), while the body
+  rises or lowers.
+- **Tests:** Fabric client scene `visual` checks and films each state (crusher off, powered and empty, powered and fed; truck idle,
+  dumping, lowering). `crusher_perf` times frames with eight fed gyratories.
+
 ## Tim's answers on the smelter: the tankhouse on Wildcatter's rectifier, concentrate feed tags (2026-11-22, branch `tankhouse-rectifier`)
 
 The tankhouse is a Wildcatter DC cell load (72 cells, 20.5 kA, 21.6 V) driven by a Wildcatter 4.16 kV rectifier set against it; its own

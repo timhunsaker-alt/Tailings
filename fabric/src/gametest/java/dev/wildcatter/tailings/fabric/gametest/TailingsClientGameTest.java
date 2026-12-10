@@ -189,6 +189,16 @@ public class TailingsClientGameTest implements FabricClientGameTest {
 			return;
 		}
 		// shorts batch 4's footage (TBM, rock to concentrate, the hoist): their own real world, only when named
+		// the gyratory and the haul truck on camera, each state (Tim, 2026-12-10): its own world, only when named
+		if ("visual".equals(System.getenv("TAILINGS_ONLY"))) {
+			new VisualScene(context).run();
+			return;
+		}
+		// frame times with eight fed gyratories (Tim, 2026-12-10): its own world, only when named
+		if ("crusher_perf".equals(System.getenv("TAILINGS_ONLY"))) {
+			new CrusherPerf(context).run();
+			return;
+		}
 		if ("batch4".equals(System.getenv("TAILINGS_ONLY"))) {
 			new Batch4Scenes(context).run();
 			return;

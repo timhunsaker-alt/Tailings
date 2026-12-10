@@ -557,6 +557,15 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 	private double cycleSentAt = Double.NaN;
 	/** A tailings filter held at the end of its fill till its chambers hold a full batch (Tim, 2026-11-23); sent to the client. */
 	private boolean pressHeld;
+	/**
+	 * A gyratory's feed, drawn and sounded only (Tim, 2026-12-10): the share of its rated throughput it crushed, in tenths, and the
+	 * block of the commonest rock it crushed, as last sent to the client; on the server, what was sent and when.
+	 */
+	private int feedTenths;
+	private String feedRock = "";
+	private int feedTenthsSent = -1;
+	private String feedRockSent = "";
+	private long feedSentAt = Long.MIN_VALUE / 2;
 	/** A load-out bin's level (0 to 1) as last sent to the client, and on the server the step (a 100th) last sent (Tim, 2026-11-23). */
 	private float binFill;
 	private int binStepSent = -1;
@@ -672,19 +681,42 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 		}
 	}
 
+	/** A gyratory's rumble while its motor runs with nothing in the bowl: quieter and lower than crushing (Tim, 2026-12-10). */
+	private static final float IDLE_VOLUME = 0.4F, IDLE_PITCH = 0.82F;
+
+	/** A gyratory runs empty: its motor turns, nothing is crushed. */
+	private boolean idling() {
+		return !sounding && moving && machine() == Machine.GYRATORY_CRUSHER;
+	}
+
 	@Override
 	public net.minecraft.sounds.SoundEvent loop() {
-		return sounding ? dev.wildcatter.tailings.TailingsSounds.loop(machine()) : null;
+		return sounding || idling() ? dev.wildcatter.tailings.TailingsSounds.loop(machine()) : null;
 	}
 
 	@Override
 	public float soundPitch() {
-		return 1F;
+		return idling() ? IDLE_PITCH : 1F;
 	}
 
 	@Override
 	public float soundVolume() {
-		return sounding ? dev.wildcatter.tailings.TailingsSounds.volume(machine()) : 0;
+		float full = dev.wildcatter.tailings.TailingsSounds.volume(machine());
+		return sounding ? full : idling() ? full * IDLE_VOLUME : 0;
+	}
+
+	/** On the client: how far its moving parts had turned when last drawn, degrees (for effects that follow the drawing). */
+	public double lastTurned() {
+		return turned;
+	}
+
+	/** Client effects run from a part's client tick: a gyratory's dust and rock (set by the client; nothing on a dedicated server). */
+	public static final class Effects {
+		public static java.util.function.Consumer<PlantBlockEntity> gyratory = plant -> {
+		};
+
+		private Effects() {
+		}
 	}
 
 	@Override
@@ -737,6 +769,11 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 			tag.putDouble("cycle_ticks", dev.wildcatter.tailings.pit.DryStack.CYCLE_SECONDS * 20.0 / fast);
 			tag.putBoolean("press_held", pressHeld);
 		}
+		if (machine() == Machine.GYRATORY_CRUSHER) {
+			// the rock dropping into its throat and the dust off it (Tim, 2026-12-10)
+			tag.putInt("feed", feedTenths);
+			tag.putString("feed_rock", feedRock);
+		}
 		if (machine() == Machine.LOADOUT_BIN) {
 			// the bin's level drawn on it (Tim, 2026-11-23)
 			tag.putFloat("bin_fill", (float) Math.min(1, dryKg / dev.wildcatter.tailings.pit.DryStack.BIN_KG));
@@ -779,6 +816,42 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 	/** On the client: a measuring flask's fill, 0 to 1, as last sent. */
 	public float flaskFill() {
 		return flaskFill;
+	}
+
+	/** On the client: the share of a gyratory's rated throughput it is crushing, 0 when it has no feed (drawing and sound only). */
+	public float feedShare() {
+		return feedTenths / 10f;
+	}
+
+	/** On the client: the block of the rock a gyratory is crushing, as last sent ("" for none). */
+	public String feedRock() {
+		return feedRock;
+	}
+
+	/**
+	 * On the server: a gyratory crushed {@code share} of its rated throughput this tick, most of it {@code rock} (a block id, "" for
+	 * none). Sent to the client when its tenth or its rock changes, at most every 2 s except when it starts or stops being fed; the
+	 * crushing itself is not touched.
+	 */
+	public void showFeed(double share, String rock) {
+		if (level == null || level.isClientSide()) {
+			return;
+		}
+		int tenths = (int) Math.round(Math.max(0, Math.min(1.5, share)) * 10);
+		String block = tenths == 0 ? "" : rock;
+		feedTenths = tenths;
+		feedRock = block;
+		if (tenths == feedTenthsSent && block.equals(feedRockSent)) {
+			return;
+		}
+		long now = level.getGameTime();
+		boolean edge = (tenths == 0) != (feedTenthsSent <= 0);
+		if (edge || now - feedSentAt >= 40) {
+			feedTenthsSent = tenths;
+			feedRockSent = block;
+			feedSentAt = now;
+			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+		}
 	}
 
 	/** On the client: the block of the commonest rock in a measuring flask, as last sent ("" for none). */
@@ -1967,6 +2040,8 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 		pressHeld = input.getBooleanOr("press_held", false);
 		binFill = input.getFloatOr("bin_fill", 0f);
 		flaskRock = input.getStringOr("flask_rock", "");
+		feedTenths = input.getIntOr("feed", 0);
+		feedRock = input.getStringOr("feed_rock", "");
 		raiseSentAt = level != null && level.isClientSide() ? level.getGameTime() : Double.NaN;
 		waterOut = input.getDoubleOr("water_out", 0);
 		waterReturned = input.getDoubleOr("water_returned", 0);

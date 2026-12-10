@@ -72,6 +72,8 @@ public final class PourRenderer {
 			highest = Math.max(highest, Math.max(g.y() + 1, (int) Math.floor(g.land().y)));
 		}
 		final int from = highest + 3;
+		// a 100 t truck's stream leaves its body's tail as drawn, not the server's lip by the hinge (Tim, 2026-12-10)
+		Vec3 tail = PitVehicleRenderer.drawnLip(truck, partialTick);
 		java.util.function.BiFunction<Integer, Integer, Double> top = (x, z) -> tops.computeIfAbsent(key(x, z), k -> ground(level, x, z, from));
 		// one stream from each source that has load falling from it now
 		Map<String, Object[]> streams = new java.util.LinkedHashMap<>();
@@ -81,7 +83,7 @@ public final class PourRenderer {
 				continue;
 			}
 			TextureAtlasSprite sprite = sprite(Block.stateById(g.state()));
-			Vec3 lip = g.lip(), land = g.land();
+			Vec3 lip = tail != null && g.kind() != Pour.BODY ? tail : g.lip(), land = g.land();
 			double landY = land.y, lx = land.x, lz = land.z;
 			if (dt < g.fall() + 2) {
 				streams.put(lip + "|" + land, new Object[] {lip, land, g.wide(), sprite});

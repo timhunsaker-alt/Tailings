@@ -2,6 +2,17 @@
 
 All notable changes are the merged pull requests on `main`. Dates are the merge dates in the repository history.
 
+## [Unreleased]
+
+### The gyratory and the haul truck on camera
+
+- The gyratory's bowl is open: its mantle wobbles in the throat while powered. While it crushes, its rock drops in, and dust and rock
+  particles show at the pinch, over the bowl and under the discharge. It rumbles quietly when powered and empty, and the view shakes
+  subtly close by (`cameraShake` in `config/tailings-client.properties`).
+- The haul truck's body eases into and out of its tip, two hoist cylinders extend, and the load slides back as it pours. Rock
+  particles and tumbling chunks come off the tail, with a dust puff where the load lands and a hydraulic whine as the body moves.
+- Visual and sound only: no change to any machine's work.
+
 ## [0.3.0] - 2026-12-01
 
 It requires Wildcatter 0.10.2.

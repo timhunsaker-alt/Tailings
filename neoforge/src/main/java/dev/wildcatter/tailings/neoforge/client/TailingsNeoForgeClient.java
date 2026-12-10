@@ -20,6 +20,17 @@ public final class TailingsNeoForgeClient {
 
 	public static void init(IEventBus modBus) {
 		dev.wildcatter.tailings.entity.SoundingEntity.Hook.start = dev.wildcatter.tailings.client.EntitySound::start;
+		dev.wildcatter.tailings.block.PlantBlockEntity.Effects.gyratory = dev.wildcatter.tailings.client.CrusherEffects::tick;
+		dev.wildcatter.tailings.entity.HaulTruckEntity.Effects.truck = dev.wildcatter.tailings.client.TruckEffects::tick;
+		// a running gyratory's subtle shake of the view close by (CameraShake; off in config/tailings-client.properties)
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class, event -> {
+			float[] shake = dev.wildcatter.tailings.client.CameraShake.angles(event.getPartialTick());
+			if (shake != null) {
+				event.setYaw(event.getYaw() + shake[0]);
+				event.setPitch(event.getPitch() + shake[1]);
+				event.setRoll(event.getRoll() + shake[2]);
+			}
+		});
 		modBus.addListener(RegisterMenuScreensEvent.class, event -> {
 			event.register(DrillMenus.DRILL, DrillScreen::new);
 			event.register(dev.wildcatter.tailings.block.PitPanelMenu.TYPE, dev.wildcatter.tailings.client.PitPanelScreen::new);

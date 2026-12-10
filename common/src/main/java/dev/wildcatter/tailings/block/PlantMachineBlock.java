@@ -73,6 +73,15 @@ public class PlantMachineBlock extends TailingsPartBlock {
 	@Override
 	protected <T extends BlockEntity> @Nullable BlockEntityTicker<T> mainTicker(Level level, BlockState state, BlockEntityType<T> type) {
 		if (level.isClientSide()) {
+			if (machine == Machine.GYRATORY_CRUSHER) {
+				// its rumble, and the rock and dust drawn from what the server last sent (Tim, 2026-12-10)
+				return (at, pos, cell, entity) -> {
+					dev.wildcatter.kinetic.Sounding.Hook.start.accept(entity);
+					if (entity instanceof PlantBlockEntity plant) {
+						PlantBlockEntity.Effects.gyratory.accept(plant);
+					}
+				};
+			}
 			return dev.wildcatter.tailings.TailingsSounds.loop(machine) == null ? null : (at, pos, cell, entity) -> dev.wildcatter.kinetic.Sounding.Hook.start.accept(entity);
 		}
 		if (machine == Machine.FUEL_BAY) {

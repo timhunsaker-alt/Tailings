@@ -22,6 +22,26 @@ import tlib
 from tlib import model, motor_box, disc, stepped
 
 
+def ring(M, cx, cz, r_out, r_in, y0, y1, tex, step=0.3):
+	"""A round wall between r_in and r_out along y: rows of {@code step} across z, each one box where the row misses the hole and two
+	where it crosses it, cut to the circles at the row's middle (the open throat of the gyratory's bowl)."""
+	import math
+	n = int(math.ceil(2 * r_out / step))
+	for i in range(n):
+		z0 = cz - r_out + i * step
+		z1 = min(z0 + step, cz + r_out)
+		dz = (z0 + z1) / 2 - cz
+		if abs(dz) >= r_out:
+			continue
+		out = math.sqrt(r_out * r_out - dz * dz)
+		if abs(dz) >= r_in:
+			M.box((cx - out, y0, z0), (cx + out, y1, z1), tex)
+			continue
+		inner = math.sqrt(r_in * r_in - dz * dz)
+		M.box((cx - out, y0, z0), (cx - inner, y1, z1), tex)
+		M.box((cx + inner, y0, z0), (cx + out, y1, z1), tex)
+
+
 def octo(M, axis, c1, c2, r, start, end, tex):
 	"""A round body too wide for one turned slab, along x or z: an octagon of three boxes (as tlib.disc is along y)."""
 	a, b = r * 0.92, r * 0.38
@@ -52,9 +72,12 @@ disc(GY, 3.0, 3.0, 2.5, 4.2, 7.4, "blue")                                    # t
 for y in (4.6, 5.6, 6.6):
 	GY.box((0.45, y, 2.8), (5.55, y + 0.15, 3.2), "steel")                   # its flanges, ribbed
 	GY.box((2.8, y, 0.45), (3.2, y + 0.15, 5.55), "steel")
-disc(GY, 3.0, 3.0, 2.95, 7.4, 9.2, "steel")                                  # the top shell, the bowl's rim
-disc(GY, 3.0, 3.0, 1.2, 9.2, 9.25, "dark")                                   # the bowl's mouth, the 1,066 mm opening round the head
-# the mantle's head (disc 3.0 3.0 r 0.9, y 9.0 to 9.4) gyrates: PlantRenderer draws it
+# the top shell, open: its concave liner closing in toward the throat's foot, where the 1,066 mm opening narrows to the closed side
+# setting (Tim, 2026-12-10, so the mantle and the rock show); the throat's floor, the mantle and its head are PlantRenderer's
+# (CrusherEffects: throat r 1.95 at y 9.2 to 1.75 at y 7.4)
+ring(GY, 3.0, 3.0, 2.95, 1.75, 7.4, 8.0, "steel")
+ring(GY, 3.0, 3.0, 2.95, 1.85, 8.0, 8.6, "steel")
+ring(GY, 3.0, 3.0, 2.95, 1.95, 8.6, 9.2, "steel")
 GY.box((0.1, 9.2, 2.6), (5.9, 9.8, 3.4), "blue")                             # the spider arm across the top
 disc(GY, 3.0, 3.0, 0.7, 9.2, 10.0, "blue")                                   # the spider cap over the main shaft
 GY.box((0.25, 9.8, 2.65), (5.75, 9.85, 3.35), "rubber")                      # the arm's liner

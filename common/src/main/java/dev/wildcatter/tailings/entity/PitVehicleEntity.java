@@ -549,6 +549,9 @@ public abstract class PitVehicleEntity extends Entity implements SoundingEntity 
 		super.tick();
 		if (!(level() instanceof ServerLevel server)) {
 			SoundingEntity.Hook.start.accept(this);
+			if (this instanceof HaulTruckEntity truck) {
+				HaulTruckEntity.Effects.truck.accept(truck);
+			}
 			rolledBefore = rolled;
 			rolled += entityData.get(DATA_SPEED) * TICK;
 			return;

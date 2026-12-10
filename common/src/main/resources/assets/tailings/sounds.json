@@ -190,5 +190,11 @@
       "tailings:tank_cell"
     ],
     "subtitle": "subtitles.tailings.tank_cell"
+  },
+  "truck_hoist": {
+    "sounds": [
+      "tailings:truck_hoist"
+    ],
+    "subtitle": "subtitles.tailings.truck_hoist"
   }
 }

@@ -82,6 +82,16 @@ public class PitVehicleRenderer extends EntityRenderer<PitVehicleEntity, PitVehi
 		// from where the truck is drawn, which is where the pose stands
 		state.pour = PourRenderer.mesh(entity, partialTick, state.x, state.y, state.z);
 		state.lift = entity.lift();
+		state.hoist = NO_CABLE;
+		state.chunks = NO_CABLE;
+		if (entity instanceof HaulTruckEntity truck) {
+			// the body eases into and out of its tip, over the same 13 s (Tim, 2026-12-10: drawn only, the dump's timing is the server's)
+			state.lift = eased(truck.lift());
+			if (state.kind == 0) {
+				state.hoist = hoist(entity.getYRot(partialTick), state.lift);
+			}
+			state.chunks = chunks(truck, partialTick, state.x, state.y, state.z);
+		}
 		state.spin = entity.tickCount + partialTick;
 		state.yaw = entity.getYRot(partialTick);
 		state.roll = entity.rolled(partialTick);
@@ -111,6 +121,100 @@ public class PitVehicleRenderer extends EntityRenderer<PitVehicleEntity, PitVehi
 		state.cable = entity.cableHouse().map(house -> cable(entity, house, partialTick)).orElse(NO_CABLE);
 		state.ropes = state.kind == 7 ? ropes(state.yaw, state.swing, state.cycle) : state.kind == 8 ? draglineRopes(state) : NO_CABLE;
 		state.hose = state.kind == 2 ? hose(state.yaw, state.lift) : NO_CABLE;
+	}
+
+	/** A smooth start and stop to the body's tip: smoothstep of its lift. */
+	static float eased(float lift) {
+		float l = Math.max(0, Math.min(1, lift));
+		return l * l * (3 - 2 * l);
+	}
+
+	/** The 100 t truck's body hinge (HaulTruckModel: y 2.0, z 4.6 back) and how far its body tips at full lift, radians. */
+	private static final double BODY_HINGE_Y = 2.0, BODY_HINGE_Z = 4.6, BODY_TIP = 0.84;
+	/** Each hoist cylinder: its foot on the frame behind the cab, its head under the body's floor (at rest), x either side, m. */
+	private static final double HOIST_X = 1.55, FOOT_Y = 1.6, FOOT_Z = -1.9, HEAD_Y = 2.75, HEAD_Z = -0.6, BARREL = 1.6;
+
+	/**
+	 * The 100 t truck's two hoist cylinders (Tim, 2026-12-10), each a barrel on the frame and two stages run out to the body's floor as
+	 * it tips: the head moves with the body about its hinge, and the stages share what the cylinder has grown past its barrel.
+	 */
+	private static float[] hoist(float yaw, float lift) {
+		double t = lift * BODY_TIP;
+		double dy = HEAD_Y - BODY_HINGE_Y, dz = HEAD_Z - BODY_HINGE_Z;
+		double hy = BODY_HINGE_Y + dy * Math.cos(t) - dz * Math.sin(t), hz = BODY_HINGE_Z + dz * Math.cos(t) + dy * Math.sin(t);
+		double ly = hy - FOOT_Y, lz = hz - FOOT_Z, len = Math.sqrt(ly * ly + lz * lz);
+		double uy = ly / len, uz = lz / len;
+		double barrel = Math.min(BARREL, len), mid = Math.min(len, BARREL + (len - BARREL) / 2 + 0.15);
+		float[] out = new float[36];
+		int n = 0;
+		for (double side : new double[] {-HOIST_X, HOIST_X}) {
+			n = put(out, n, yaw, 0, side, FOOT_Y, FOOT_Z);
+			n = put(out, n, yaw, 0, side, FOOT_Y + uy * barrel, FOOT_Z + uz * barrel);
+			n = put(out, n, yaw, 0, side, FOOT_Y + uy * (barrel - 0.15), FOOT_Z + uz * (barrel - 0.15));
+			n = put(out, n, yaw, 0, side, FOOT_Y + uy * mid, FOOT_Z + uz * mid);
+			n = put(out, n, yaw, 0, side, FOOT_Y + uy * (mid - 0.15), FOOT_Z + uz * (mid - 0.15));
+			n = put(out, n, yaw, 0, side, hy, hz);
+		}
+		return out;
+	}
+
+	/** The 100 t truck's tail lip at rest, where the load leaves the body: the floor's top at its tail edge, a load's depth up, m. */
+	private static final double LIP_Y = 3.2, LIP_Z = 4.95;
+
+	/**
+	 * Where a 100 t truck's load leaves its body as drawn this frame (Tim, 2026-12-10: the stream came out under the body, at the
+	 * server's lip by the hinge): the tail edge of the floor, tipped with the drawn body about its hinge. Null for any other truck,
+	 * whose stream keeps the server's lip. Drawing only; the server's pour is unchanged.
+	 */
+	static net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 drawnLip(PitVehicleEntity entity, float partialTick) {
+		if (entity.getClass() != HaulTruckEntity.class) {
+			return null;
+		}
+		double t = eased(entity.lift()) * BODY_TIP;
+		double dy = LIP_Y - BODY_HINGE_Y, dz = LIP_Z - BODY_HINGE_Z;
+		double y = BODY_HINGE_Y + dy * Math.cos(t) - dz * Math.sin(t), z = BODY_HINGE_Z + dz * Math.cos(t) + dy * Math.sin(t);
+		double r = Math.toRadians(entity.getYRot(partialTick));
+		net.minecraft.world.phys.Vec3 at = entity.getPosition(partialTick);
+		// z is back: the truck's forward is (-sin yaw, cos yaw)
+		return new net.minecraft.world.phys.Vec3(at.x + z * Math.sin(r), at.y + y, at.z - z * Math.cos(r));
+	}
+
+	/** At most this many chunks tumble off a tail at once. */
+	private static final int CHUNKS = 6;
+
+	/**
+	 * Rock tumbling off a truck's tail as it pours (Tim, 2026-12-10): one chunk for every few blocks on their way down, from the lip to
+	 * where they land, falling faster as it goes and turning over, each in its own block's texture.
+	 */
+	private static float[] chunks(HaulTruckEntity truck, float partialTick, double ox, double oy, double oz) {
+		var globs = truck.shownPour().globs();
+		if (globs.isEmpty()) {
+			return NO_CABLE;
+		}
+		double now = truck.level().getGameTime() + partialTick;
+		var tail = drawnLip(truck, partialTick);
+		float[] out = new float[CHUNKS * 6];
+		int n = 0, k = 0;
+		for (var g : globs) {
+			double dt = now - g.launch();
+			if (g.kind() == dev.wildcatter.tailings.pit.Pour.BODY || dt < 0 || dt >= g.fall() || k++ % 3 != 0) {
+				continue;
+			}
+			double u = dt / Math.max(1, g.fall());
+			var lip = tail != null ? tail : g.lip();
+			var land = g.land();
+			out[n] = (float) (lip.x + (land.x - lip.x) * u - ox);
+			out[n + 1] = (float) (lip.y + (land.y + 0.3 - lip.y) * u * u - oy);
+			out[n + 2] = (float) (lip.z + (land.z - lip.z) * u - oz);
+			out[n + 3] = 0.3f + 0.1f * (g.x() & 1);
+			out[n + 4] = (float) (dt * 21 + (g.z() * 37 % 90));
+			out[n + 5] = g.state();
+			n += 6;
+			if (n >= out.length) {
+				break;
+			}
+		}
+		return java.util.Arrays.copyOf(out, n);
 	}
 
 	/** The drill's air hose, from its compressor up the mast and in a loop down to its rotary head, as a line of points (DrillHose). */
@@ -392,6 +496,41 @@ public class PitVehicleRenderer extends EntityRenderer<PitVehicleEntity, PitVehi
 						}
 					});
 		}
+		float[] hc = state.hoist;
+		if (hc.length >= 6) {
+			var atlas = net.minecraft.client.Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS);
+			var barrel = atlas.getSprite(Identifier.withDefaultNamespace("block/gray_concrete"));
+			var chrome = atlas.getSprite(Identifier.withDefaultNamespace("block/iron_block"));
+			int light = state.lightCoords;
+			collector.submitCustomGeometry(pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS),
+					(at, v) -> {
+						// each side: the barrel, the middle stage, the rod
+						for (int i = 0; i + 17 < hc.length; i += 18) {
+							GantryRenderer.rod(at, v, barrel, hc[i], hc[i + 1], hc[i + 2], hc[i + 3], hc[i + 4], hc[i + 5], 0.36f, light);
+							GantryRenderer.rod(at, v, chrome, hc[i + 6], hc[i + 7], hc[i + 8], hc[i + 9], hc[i + 10], hc[i + 11], 0.27f, light);
+							GantryRenderer.rod(at, v, chrome, hc[i + 12], hc[i + 13], hc[i + 14], hc[i + 15], hc[i + 16], hc[i + 17], 0.19f, light);
+						}
+					});
+		}
+		float[] ch = state.chunks;
+		if (ch.length >= 6) {
+			int light = state.lightCoords;
+			collector.submitCustomGeometry(pose, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS),
+					(at, v) -> {
+						for (int i = 0; i + 5 < ch.length; i += 6) {
+							var sprite = net.minecraft.client.Minecraft.getInstance().getModelManager().getBlockStateModelSet()
+									.getParticleMaterial(net.minecraft.world.level.block.Block.stateById((int) ch[i + 5])).sprite();
+							PoseStack one = new PoseStack();
+							one.last().pose().set(at.pose());
+							one.last().normal().set(at.normal());
+							one.translate(ch[i], ch[i + 1], ch[i + 2]);
+							one.rotateDegrees(Axis.XP, ch[i + 4]);
+							one.rotateDegrees(Axis.ZP, ch[i + 4] * 0.7f);
+							float s = ch[i + 3] / 2;
+							PlantRenderer.box(one.last(), v, sprite, -s, -s, -s, s, s, s, light);
+						}
+					});
+		}
 		float[] h = state.hose;
 		if (h.length >= 6) {
 			net.minecraft.client.renderer.texture.TextureAtlasSprite rubber = net.minecraft.client.Minecraft.getInstance().getAtlasManager()
@@ -430,6 +569,10 @@ public class PitVehicleRenderer extends EntityRenderer<PitVehicleEntity, PitVehi
 		/** A truck's load on its way out, to draw (open-pit.md, Pouring). */
 		public PourRenderer.Quad[] pour = PourRenderer.NONE;
 		public float lift;
+		/** A haul truck's hoist cylinders (x, y, z pairs from where it is drawn: barrel, middle stage, rod for each side), or none. */
+		public float[] hoist = new float[0];
+		/** Rock tumbling off a truck's tail: x, y, z from where it is drawn, size, turn (degrees) and block state id for each. */
+		public float[] chunks = new float[0];
 		/** Ticks it has lived, for parts that turn while it works (the drill's rotary head). */
 		public float spin;
 		public float yaw;

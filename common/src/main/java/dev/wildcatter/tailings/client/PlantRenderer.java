@@ -38,8 +38,10 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>jaw crusher (C100 class): the flywheels and eccentric shaft turn at 260 rpm, its real speed; the swing jaw's top rides the
  * eccentric's 16 mm circle and its bottom swings the 32 mm stroke at the discharge on the toggle;</li>
- * <li>gyratory crusher (42-65 class): the eccentric at 150 rpm, its real speed; the mantle's head gyrates with it in the bowl (by
- * the little it does that high up, near the spider); the drive coupling is shown turning with the eccentric, a quarter of its real
+ * <li>gyratory crusher (42-65 class): the eccentric at 150 rpm, its real speed; the mantle leans {@link #MANTLE_TILT} degrees toward
+ * the eccentric's side and that lean goes round with it, the mantle itself not turning, so it wobbles in the open throat (Tim,
+ * 2026-12-10: about 20 times the real lean, about a pivot low in the shell, so it reads on camera); while it crushes, fragments of its
+ * rock drop into the throat and shrink as they sink; the drive coupling is shown turning with the eccentric, a quarter of its real
  * 600 rpm, which strobes;</li>
  * <li>apron feeders (the primary, the reclaim and the dump's): the pans travel toward the head sprockets at 0.1 m/s;</li>
  * <li>the SAG mill and the large ball mill: the shell between its heads turns at 75 % of critical speed, its liner bolt rows showing
@@ -91,6 +93,10 @@ public class PlantRenderer implements BlockEntityRenderer<PlantBlockEntity, Plan
 		String flaskRock = "";
 		/** A load-out bin's level, 0 to 1 (Tim, 2026-11-23). */
 		float binFill;
+		/** A gyratory's feed (share of its rated throughput, 0 for none), its rock's block, and the game time, for its fragments. */
+		float feed;
+		String feedRock = "";
+		double time;
 	}
 
 	@Override
@@ -162,6 +168,11 @@ public class PlantRenderer implements BlockEntityRenderer<PlantBlockEntity, Plan
 		state.turns = BigParts.turns(plant.getBlockState());
 		state.angle = plant.getLevel() == null ? 0 : (float) plant.turned(plant.getLevel().getGameTime() + partialTick, rpm);
 		state.share = plant.xrtShare();
+		if (machine == Machine.GYRATORY_CRUSHER && plant.getLevel() != null) {
+			state.feed = plant.moving() ? plant.feedShare() : 0;
+			state.feedRock = plant.feedRock();
+			state.time = plant.getLevel().getGameTime() + partialTick;
+		}
 		// lit as the cell the moving parts sit in, not the main cell under them
 		int[] at = switch (machine) {
 			case JAW -> new int[] {1, 2, 2};
@@ -244,13 +255,19 @@ public class PlantRenderer implements BlockEntityRenderer<PlantBlockEntity, Plan
 		float flaskFill = state.flaskFill;
 		String flaskRock = state.flaskRock;
 		float binFill = state.binFill;
+		float feed = state.feed;
+		String feedRock = state.feedRock;
+		double time = state.time;
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS), (p, v) -> {
 			PoseStack at = new PoseStack();
 			at.last().pose().set(p.pose());
 			at.last().normal().set(p.normal());
 			switch (machine) {
 				case JAW -> jaw(at, v, angle, light);
-				case GYRATORY_CRUSHER -> gyratory(at, v, angle, light);
+				case GYRATORY_CRUSHER -> {
+					gyratory(at, v, angle, light);
+					fragments(at.last(), v, feed, feedRock, time, light);
+				}
 				case PRIMARY_APRON_FEEDER -> apron(at.last(), v, PRIMARY_APRON, angle, light);
 				case RECLAIM_FEEDER -> apron(at.last(), v, RECLAIM_APRON, angle, light);
 				case APRON_FEEDER -> apron(at.last(), v, DUMP_APRON, angle, light);
@@ -318,15 +335,26 @@ public class PlantRenderer implements BlockEntityRenderer<PlantBlockEntity, Plan
 		hexa(at.last(), v, mat("iron"), c, light);
 	}
 
-	/** The 42-65's eccentric throw (radius) at the bottom of the mantle, m, and how far below the spider's pivot it is and the head is. */
-	private static final float GYRATORY_THROW = 0.019f, MANTLE_DEPTH = 7.6f, HEAD_DEPTH = 0.6f;
+	/**
+	 * The mantle's lean, degrees, and its pivot's height in the part's frame (Tim, 2026-12-10: low in the shell so the head swings about
+	 * 20 cm, where the real 42-65 leans about a tenth of a degree about the spider). The mantle drawn: a 12-sided cone from the throat's
+	 * floor to its head, under the spider's cap.
+	 */
+	static final float MANTLE_TILT = 2.5f, MANTLE_PIVOT = 5.0f;
+	private static final float MANTLE_Y0 = 7.3f, MANTLE_R0 = 1.5f, MANTLE_Y1 = 8.9f, MANTLE_R1 = 0.8f, HEAD_Y = 9.15f, HEAD_R = 0.55f;
 
 	private static void gyratory(PoseStack at, VertexConsumer v, float angle, int light) {
-		// the mantle's head, gyrating about the bowl's centre with the eccentric (its throw scaled up the shaft to the pivot)
-		double r = Math.toRadians(angle);
-		float e = GYRATORY_THROW * HEAD_DEPTH / MANTLE_DEPTH;
-		float dx = (float) (e * Math.cos(r)), dz = (float) (e * Math.sin(r));
-		disc(at.last(), v, mat("iron"), 3.0f + dx, 3.0f + dz, 0.9f, 9.0f, 9.4f, light);
+		// the throat's floor round the mantle's foot: the dark gap to the discharge
+		disc(at.last(), v, vanilla("black_concrete"), CrusherEffects.CX, CrusherEffects.CZ, CrusherEffects.THROAT_R_BOTTOM, CrusherEffects.THROAT_BOTTOM - 0.1f, CrusherEffects.THROAT_BOTTOM - 0.02f, light);
+		// the mantle leans toward the eccentric's side, (cos a, sin a) in x and z: the lean turns about the vertical, the mantle does not
+		double a = Math.toRadians(angle);
+		at.pushPose();
+		at.rotateAround(new org.joml.Quaternionf().rotateAxis((float) Math.toRadians(MANTLE_TILT), (float) Math.sin(a), 0, (float) -Math.cos(a)),
+				CrusherEffects.CX, MANTLE_PIVOT, CrusherEffects.CZ);
+		PoseStack.Pose m = at.last();
+		frustum(m, v, mat("iron"), CrusherEffects.CX, CrusherEffects.CZ, MANTLE_R0, MANTLE_Y0, MANTLE_R1, MANTLE_Y1, 12, light);
+		frustum(m, v, mat("steel"), CrusherEffects.CX, CrusherEffects.CZ, MANTLE_R1, MANTLE_Y1, HEAD_R, HEAD_Y, 12, light);   // the head nut
+		at.popPose();
 		// the drive coupling on the countershaft, out of the west side
 		at.pushPose();
 		at.translate(0, 2.4f, 3.0f);
@@ -1077,6 +1105,53 @@ public class PlantRenderer implements BlockEntityRenderer<PlantBlockEntity, Plan
 		box(p, v, s, x0, y - b, z - a, x1, y + b, z + a, light);
 		box(p, v, s, x0, y - a, z - b, x1, y + a, z + b, light);
 		box(p, v, s, x0, y - c, z - c, x1, y + c, z + c, light);
+	}
+
+	/**
+	 * A gyratory's feed while it crushes: up to eight fragments of its rock dropping into the throat, round the bowl, each shrinking as it
+	 * sinks between the mantle and the concave, as many as the feed is heavy. Drawn from the game time, so each loops on its own.
+	 */
+	private static final float FRAGMENT_TICKS = 32f;
+
+	private static void fragments(PoseStack.Pose p, VertexConsumer v, float feed, String rockId, double time, int light) {
+		if (feed <= 0) {
+			return;
+		}
+		TextureAtlasSprite rock = blockSprite(rockId);
+		int n = Math.max(2, Math.min(8, Math.round(2 + 6 * feed)));
+		for (int i = 0; i < n; i++) {
+			double run = time / FRAGMENT_TICKS + i / (double) n;
+			long cycle = (long) Math.floor(run);
+			float f = (float) (run - cycle);
+			// where this fragment falls: a fresh spot round the bowl each time round
+			long h = (cycle * 31 + i) * 0x9E3779B97F4A7C15L;
+			double a = ((h >>> 11) & 0xFFFF) / 65536.0 * Math.PI * 2;
+			float y = 9.9f - 2.2f * f;
+			float r = 1.62f - 0.12f * f;
+			float s = 0.36f * (1 - f) + 0.06f;
+			float x = CrusherEffects.CX + (float) (r * Math.cos(a)), z = CrusherEffects.CZ + (float) (r * Math.sin(a));
+			PoseStack at = new PoseStack();
+			at.last().pose().set(p.pose());
+			at.last().normal().set(p.normal());
+			at.translate(x, y, z);
+			at.rotateDegrees(Axis.YP, (float) Math.toDegrees(a) + f * 140f);
+			at.rotateDegrees(Axis.XP, 25f + f * 200f);
+			box(at.last(), v, rock, -s / 2, -s / 2, -s / 2, s / 2, s / 2, s / 2, light);
+		}
+	}
+
+	/** A round taper along y: {@code sides} faces from radius r0 at y0 to r1 at y1, with its top. */
+	private static void frustum(PoseStack.Pose p, VertexConsumer v, TextureAtlasSprite s, float cx, float cz, float r0, float y0, float r1, float y1, int sides, int light) {
+		for (int k = 0; k < sides; k++) {
+			double a0 = 2 * Math.PI * k / sides, a1 = 2 * Math.PI * (k + 1) / sides, am = (a0 + a1) / 2;
+			float[] b0 = {cx + (float) (r0 * Math.cos(a0)), y0, cz + (float) (r0 * Math.sin(a0))};
+			float[] b1 = {cx + (float) (r0 * Math.cos(a1)), y0, cz + (float) (r0 * Math.sin(a1))};
+			float[] t0 = {cx + (float) (r1 * Math.cos(a0)), y1, cz + (float) (r1 * Math.sin(a0))};
+			float[] t1 = {cx + (float) (r1 * Math.cos(a1)), y1, cz + (float) (r1 * Math.sin(a1))};
+			float slope = (r0 - r1) / (y1 - y0);
+			quad(p, v, s, b0, b1, t1, t0, new float[] {(float) Math.cos(am), slope, (float) Math.sin(am)}, light);
+			quad(p, v, s, new float[] {cx, y1, cz}, t0, t1, t1, new float[] {0, 1, 0}, light);
+		}
 	}
 
 	/** A round lid as tlib's disc: three flat boxes. */
