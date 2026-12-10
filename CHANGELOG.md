@@ -2,7 +2,9 @@
 
 All notable changes are the merged pull requests on `main`. Dates are the merge dates in the repository history.
 
-## [Unreleased]
+## [0.3.1] - 2026-12-10
+
+It requires Wildcatter 0.10.2.
 
 ### The gyratory and the haul truck on camera
 
