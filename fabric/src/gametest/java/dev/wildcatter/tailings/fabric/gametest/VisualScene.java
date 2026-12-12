@@ -309,6 +309,9 @@ final class VisualScene {
 	}
 
 	private void film(String name, int ticks, int stills, Runnable every) {
+		// the last film's window is put back as this one starts: let the render target follow it first, or the recorder takes its
+		// size from the last film's doubled target and drops every frame as the wrong size (crusher_2fed_side, 2026-12-10)
+		context.waitTicks(5);
 		Filming film = context.computeOnClient(client -> Filming.start(client, "visual_" + name));
 		for (int t = 0; t < ticks; t += 5) {
 			context.waitTicks(5);
