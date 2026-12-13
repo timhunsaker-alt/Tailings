@@ -190,7 +190,8 @@ final class SmelterLineGameTests {
 				helper.assertTrue(set.breakerClosed(), Component.literal("every set on its bus: " + set.inspect().getString()));
 			}
 			helper.assertTrue(wheel.smelter().madeCount() >= 2, Component.literal("two anodes cast on power" + s));
-			helper.assertTrue(Math.abs(dc[0] - Smelter.CELL_KA * 1000) < Smelter.CELL_KA * 10, Component.literal("its rectifier held the cells' 20.5 kA: " + dc[0] + " A; "
+			// the rectifier soft starts over 10 s (Wildcatter 0.11.0), and this line's batch can end just short of the setpoint
+			helper.assertTrue(dc[0] > Smelter.CELL_KA * 900 && dc[0] < Smelter.CELL_KA * 1010, Component.literal("its rectifier ramped up to the cells' 20.5 kA and did not overshoot: " + dc[0] + " A; "
 					+ rectifier.inspect().getString()));
 			int cathodes = tank.countIn(SmelterStages_OUT, new ItemStack(TailingsItems.COPPER_CATHODE)) + (melted[0] ? 1 : 0);
 			helper.assertTrue(cathodes >= 14, Component.literal("14 cathodes from two anodes, got " + cathodes + s));

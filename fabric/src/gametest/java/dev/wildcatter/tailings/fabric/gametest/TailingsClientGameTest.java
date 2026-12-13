@@ -692,7 +692,8 @@ public class TailingsClientGameTest implements FabricClientGameTest {
 	/**
 	 * L6, the dry mill (dry-mill.md): zircon and ilmenite fines over the spiral bank and the scavenger spirals; both concentrates to the
 	 * thickener and filter; the filter's HMC into the gas-fired dryer touching it, and on through the roll magnet, the high-tension roll
-	 * and the induced roll. The filter pays the spirals' half, the separators the scavengers' share.
+	 * and the induced roll. In a new world (dry_mill_all_hmc on) the filter touching the dryer
+	 * pays nothing: all the HMC goes to the separators, which pay both shares.
 	 */
 	private void dryMill(ClientGameTestContext context, TestSingleplayerContext world, TestServerContext server) {
 		BlockPos o = new BlockPos(-200, y + 1, -300);
@@ -762,8 +763,8 @@ public class TailingsClientGameTest implements FabricClientGameTest {
 				+ 9 * part.countIn(four, dev.wildcatter.tailings.block.Feeds.stack(m.phaseOneProductId(), 1));
 		int[] pay = server.computeOnServer(srv -> new int[] {paid.apply(parts[0][3], zircon), paid.apply(parts[0][3], ilmenite), paid.apply(parts[0][7], zircon), paid.apply(parts[0][5], ilmenite)});
 		System.out.println("[tailings-test] dry_mill paid (nuggets): filter " + pay[0] + " zircon, " + pay[1] + " ilmenite; induced roll " + pay[2] + " zircon; roll magnet " + pay[3] + " ilmenite");
-		require(pay[0] == 4 && pay[1] == 4, "the filter should pay the spirals' half: 4 nuggets of each");
-		require(pay[2] == 4 && pay[3] == 4, "the dry mill should pay the scavengers' share: 4 nuggets of each");
+		require(pay[0] == 0 && pay[1] == 0, "a filter touching a dryer should send all its HMC on (dry_mill_all_hmc)");
+		require(pay[2] == 8 && pay[3] == 8, "the dry mill should pay both shares: 8 nuggets of each");
 		heard("dry_mill", "tailings:slurry_rush", "wildcatter:fan");
 	}
 

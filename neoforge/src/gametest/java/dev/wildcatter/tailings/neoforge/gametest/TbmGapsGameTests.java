@@ -345,12 +345,12 @@ final class TbmGapsGameTests {
 
 	// ---- track too long to solve --------------------------------------------------------------------------------------------------
 
-	/** More than Wildcatter's 4,000 nodes of rail on one rectifier: the track is dead, and the rectifier and a train say why. */
+	/** More than Wildcatter's node limit of rail on one rectifier: the track is dead, and the rectifier and a train say why. */
 	private static void trackTooLong(GameTestHelper helper) {
 		BlockState rail = TailingsBlocks.MINE_RAIL.defaultBlockState().setValue(MineRailBlock.FACING, Direction.NORTH);
-		// a block of joined rail, 16 x 16 x 16: every rail is a node, and they touch on every face
+		// a column of joined rail, 16 x 16 and as high as the node limit needs: every rail is a node, and they touch on every face
 		for (int x = 0; x < 16; x++) {
-			for (int y = 0; y < 16; y++) {
+			for (int y = 0; y <= dev.wildcatter.Tuning.MAX_CIRCUIT_NODES / 256; y++) {
 				for (int z = 0; z < 16; z++) {
 					helper.getLevel().setBlock(helper.absolutePos(new BlockPos(4 + x, 2 + y, 4 + z)), rail, Block.UPDATE_CLIENTS);
 				}
@@ -360,7 +360,7 @@ final class TbmGapsGameTests {
 		box.forceRunning();
 		helper.succeedWhen(() -> {
 			RailBlockEntity some = helper.getBlockEntity(new BlockPos(10, 17, 10), RailBlockEntity.class);
-			helper.assertTrue(box.tooBig() && some.tooBig(), Component.literal("the circuit should be too big to solve"));
+			helper.assertTrue(box.tooBig() && some.tooBig(), Component.literal("the circuit should be too big to solve: rectifier " + box.tooBig() + ", rail " + some.tooBig()));
 			helper.assertTrue(!some.conductorLive(), Component.literal("and the track dead"));
 			helper.assertTrue(box.inspect().getString().contains("TRACK TOO LONG"), Component.literal("the rectifier should say so: " + box.inspect().getString()));
 		});
