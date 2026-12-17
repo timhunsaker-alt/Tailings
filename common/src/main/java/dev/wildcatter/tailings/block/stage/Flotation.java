@@ -342,7 +342,7 @@ final class Flotation {
 	/**
 	 * Pays each whole nugget into the output, then packs nine of a mineral's nuggets into its item. A hopper takes the items only and
 	 * leaves the loose nuggets (flotation-bank.md), so when other minerals' loose nuggets hold every stack they go back to the cake for a
-	 * whole item.
+	 * whole item. They go back for a nugget that never packs too ({@link Mineral#packs}): it is the product, and a hopper takes it.
 	 */
 	static void pay(PlantBlockEntity part) {
 		pay(part, OUTPUT_SLOTS);
@@ -354,7 +354,7 @@ final class Flotation {
 			int left = part.cake().takeNuggets(mineral);
 			while (left > 0) {
 				ItemStack one = Feeds.stack(mineral.nuggetId(), 1);
-				if (one.isEmpty() || !part.emitTo(slots, one)) {
+				if (one.isEmpty() || !(mineral.packs() ? part.emitTo(slots, one) : emitOverLoose(part, slots, one))) {
 					break;
 				}
 				left--;
@@ -375,11 +375,11 @@ final class Flotation {
 		return part.emitTo(slots, stack) || freeLoose(part, slots) && part.emitTo(slots, stack);
 	}
 
-	/** One mineral's loose nuggets, out of the output and back in the cake they came from; false when there are none. */
+	/** One mineral's loose nuggets (they wait to pack), out of the output and back in the cake they came from; false when there are none. */
 	private static boolean freeLoose(PlantBlockEntity part, int[] slots) {
 		for (Mineral mineral : Mineral.values()) {
 			ItemStack nugget = Feeds.stack(mineral.nuggetId(), 1);
-			int loose = nugget.isEmpty() ? 0 : part.countIn(slots, nugget);
+			int loose = nugget.isEmpty() || !mineral.packs() ? 0 : part.countIn(slots, nugget);
 			if (loose > 0) {
 				part.removeFrom(slots, nugget, loose);
 				part.cake().putBack(mineral, loose);

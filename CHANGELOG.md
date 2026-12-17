@@ -26,8 +26,10 @@ It requires Wildcatter 0.11.0.
   and concentrates. Loose nuggets stay in the machine until nine of them have packed into one. Before, the hopper carried the nuggets off
   one by one, so nothing ever packed.
 - A hopper line from the induced-roll magnet to Wildcatter's chlorinator now works, because zircon arrives as concentrate.
+- Some minerals have no ingot or concentrate to pack into, such as uraninite from a heap leach pad on tuff. A hopper still takes their
+  nuggets, and nine craft into the mineral as before.
 - Take nuggets out by hand as before: right-click the machine with an empty hand.
-- **Changed:** these machines read FULL only when a whole item has nowhere to go. A few loose nuggets no longer stop them.
+- **Changed:** the filter and the separators read FULL only when a whole item has nowhere to go. A few loose nuggets no longer stop them.
 
 ### The electric rope shovel
 

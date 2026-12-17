@@ -11,10 +11,10 @@ Format of an entry:
 - **Why:** the reason, with the real-world counterpart.
 - **Alternatives:** the other options and what they would change.
 
-## Start here: two entries wait on Tim
+## Start here: three entries wait on Tim
 
-Since 2026-12-17 two entries wait on Tim, both in [backlog-wave1.md](backlog-wave1.md): the rhenium item's size (1) and a relay that
-trips up to 0.15 s early (2). The old "Start here" list (20 items across both mods) was all answered on 2026-11-10: see
+Since 2026-12-17 three entries wait on Tim, all in [backlog-wave1.md](backlog-wave1.md): the rhenium item's size (1), a relay that
+trips up to 0.15 s early (2), and the nuggets a hopper still takes because nothing packs them (6). The old "Start here" list (20 items across both mods) was all answered on 2026-11-10: see
 [answers-2026-11-10.md](answers-2026-11-10.md), which the builds follow. Every decision file left after that was accepted as built or
 answered on 2026-11-19, from the lead's review page of everything still open. Tim's answers of 2026-11-19 are recorded under each
 entry: a file accepted whole says so under its title, and an entry with its own answer has a "**Tim (2026-11-19):**" line. Where an
@@ -55,7 +55,7 @@ answer still has to be built, that line ends "built in" and the commit. Decision
 | Tailings | `dragline-hand-control.md` (branch `spec-dragline-hand`) | 8 | Wave B (answered 2026-11-19): the dragline by hand, highwall and spoil failures (world rule `slope_failures`) |
 | Tailings | `copper-smelter.md` (accepted 2026-12-17) | 19 | the by-product plant's missing concentrates (bug fixed), the copper smelter line from concentrate to ingot |
 | Tailings | `dozer-stockpile.md` (accepted 2026-12-17) | 3 | the dozer on the coarse-ore stockpile (bug fixed): it takes stockpile rock and lays it back crushed |
-| Tailings | `backlog-wave1.md` (branch `backlog-wave1`) | 5 | Backlog Wave 1 (2026-12-17): the rhenium item, the relay's early trip, the rope shovel's PLC answers, selectors, loose nuggets |
+| Tailings | `backlog-wave1.md` (branch `backlog-wave1`) | 6 | Backlog Wave 1 (2026-12-17): the rhenium item, the relay's early trip, the rope shovel's PLC answers, selectors, loose nuggets, nuggets that never pack |
 | Wildcatter | `ammonia-plant.md` | 14 | the ammonia plant (0.6.0) |
 | Wildcatter | `phase14-gas-power.md` | 19 | Phase 14b-e: gas and power quick wins (and the solver's closing angle) |
 | Wildcatter | `protection-gaps.md` | 28 | relays, switchgear, poles, service drops |

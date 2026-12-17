@@ -25,12 +25,13 @@ import net.minecraft.world.item.ItemStack;
  * Server scenes for the dry mill (docs/multiblocks/dry-mill.md, L6; decisions in docs/questions/l6-dry-mill.md): a bag of HMC split
  * four ways by the real properties; the whole ladder from fines through spirals, scavenger spirals, filter, dryer and separators to
  * 4x, with nothing left for the leach; a separator refusing wet HMC; a filter with no dryer bagging the scavengers' share; a dryer
- * with no gas; hoppers that take whole items only, under a separator and under a filter of four minerals.
+ * with no gas; hoppers that take whole items only, under a separator and under a filter of four minerals, and the nuggets that never
+ * pack, under the electrowinning bank of a heap pad.
  */
 final class DryMillGameTests {
 	static final String[] SCENES = {"dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_wet", "dry_mill_no_dryer", "dry_mill_no_gas", "dry_mill_parts",
-			"hopper_whole_items", "hopper_four_minerals"};
-	static final Set<String> LONG = Set.of("dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_no_dryer");
+			"hopper_whole_items", "hopper_four_minerals", "hopper_every_nugget", "hopper_heap_tuff", "hopper_heap_sandstone"};
+	static final Set<String> LONG = Set.of("dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_no_dryer", "hopper_heap_tuff");
 	/** The separators' four output stacks. */
 	private static final int[] FOUR = dev.wildcatter.tailings.block.stage.DryMillStages.OUTPUT_SLOTS;
 
@@ -47,6 +48,9 @@ final class DryMillGameTests {
 		out.accept("dry_mill_parts", DryMillGameTests::parts);
 		out.accept("hopper_whole_items", DryMillGameTests::hopperWholeItems);
 		out.accept("hopper_four_minerals", DryMillGameTests::hopperFourMinerals);
+		out.accept("hopper_every_nugget", DryMillGameTests::hopperEveryNugget);
+		out.accept("hopper_heap_tuff", DryMillGameTests::hopperHeapTuff);
+		out.accept("hopper_heap_sandstone", DryMillGameTests::hopperHeapSandstone);
 	}
 
 	private static int nuggets(PlantBlockEntity part, int[] slots, Mineral mineral) {
@@ -281,6 +285,71 @@ final class DryMillGameTests {
 					}
 					helper.assertTrue(over.status().startsWith("NO FEED"), Component.literal("it is not full, it waits for feed: " + over.status()));
 					helper.assertTrue(alone.status().startsWith("FULL"), Component.literal("with no hopper two minerals' items fill it: " + alone.status()));
+				})
+				.thenSucceed();
+	}
+
+	/** hopper_every_nugget: a hopper leaves a nugget only when nine of it pack into an item that exists. */
+	private static void hopperEveryNugget(GameTestHelper helper) {
+		PlantBlockEntity cells = TailingsGameTests.plant(helper, Machine.ELECTROWINNING_BANK, new BlockPos(0, 4, 0));
+		for (Mineral mineral : Mineral.values()) {
+			boolean packs = !Feeds.stack(mineral.phaseOneProductId(), 1).isEmpty();
+			boolean taken = cells.canTakeItemThroughFace(1, Feeds.stack(mineral.nuggetId(), 1), net.minecraft.core.Direction.DOWN);
+			helper.assertTrue(taken != packs, Component.literal(mineral + ": packs into " + mineral.phaseOneProductId() + " " + packs + ", and a hopper takes its nugget " + taken));
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * hopper_heap_tuff: a heap of tuff, whose only mineral is uraninite, under acid, its liquor to the cells, a hopper under them. A
+	 * nugget is five blocks' worth, so the cells start a thousandth short of one; the heap makes that up and the nugget goes out.
+	 */
+	private static void hopperHeapTuff(GameTestHelper helper) {
+		int y = 4;
+		PlantBlockEntity heap = TailingsGameTests.plant(helper, Machine.HEAP_PAD, new BlockPos(0, y, 0));
+		var tank = TailingsGameTests.part(helper, BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("wildcatter", "stock_tank")), new BlockPos(11, y, 3), dev.wildcatter.block.StorageTankBlockEntity.class);
+		tank.testFill(Product.SULFURIC_ACID, 5000);
+		TailingsGameTests.pipe(helper, new BlockPos(10, y, 4));
+		TailingsGameTests.pipe(helper, new BlockPos(0, y, 10));
+		PlantBlockEntity cells = TailingsGameTests.plant(helper, Machine.ELECTROWINNING_BANK, new BlockPos(0, y, 11));
+		var hopper = hopper(helper, new BlockPos(0, y - 1, 11));
+		heap.forceRunning();
+		cells.forceRunning();
+		cells.cake().add(Mineral.URANINITE, 0.999 * Mineral.URANINITE.nuggetAmount().doubleValue());
+		helper.assertTrue(heap.offer(new ItemStack(net.minecraft.world.level.block.Blocks.TUFF)), Component.literal("the heap should take tuff"));
+		helper.succeedWhen(() -> helper.assertTrue(count(hopper, Mineral.URANINITE.nuggetId()) == 1,
+				Component.literal("the hopper should get the uraninite nugget: " + held(hopper) + all(heap, cells))));
+	}
+
+	/**
+	 * hopper_heap_sandstone: the cells' cake from 52 blocks of sandstone at the heap's 50 %, a hopper under them: 23 nuggets each of its
+	 * four heavy minerals and four of uraninite. The eight concentrates go out, and the uraninite nuggets too, though the other four
+	 * minerals' loose nuggets are enough to hold both stacks; those stay.
+	 */
+	private static void hopperHeapSandstone(GameTestHelper helper) {
+		int[] two = {1, 2};
+		Mineral[] heavies = {Mineral.ZIRCON, Mineral.ILMENITE, Mineral.RUTILE, Mineral.MONAZITE};
+		PlantBlockEntity cells = TailingsGameTests.plant(helper, Machine.ELECTROWINNING_BANK, new BlockPos(0, 5, 0));
+		var hopper = hopper(helper, new BlockPos(0, 4, 0));
+		for (Mineral mineral : dev.wildcatter.tailings.rock.Rock.SANDSTONE.minerals()) {
+			cells.cake().add(mineral, 52 * 0.5 * dev.wildcatter.tailings.rock.Rock.SANDSTONE.contained(mineral).doubleValue());
+		}
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					for (Mineral mineral : heavies) {
+						helper.assertTrue(count(hopper, mineral.phaseOneProductId()) == 2, Component.literal("two whole items of " + mineral + ": " + held(hopper) + all(cells)));
+					}
+					helper.assertTrue(count(hopper, Mineral.URANINITE.nuggetId()) == 4, Component.literal("and four uraninite nuggets: " + held(hopper) + all(cells)));
+				})
+				.thenIdle(40)
+				.thenExecute(() -> {
+					for (Mineral mineral : heavies) {
+						helper.assertTrue(count(hopper, mineral.nuggetId()) == 0, Component.literal("no nugget of " + mineral + ": " + held(hopper)));
+						double nugget = mineral.nuggetAmount().doubleValue();
+						double left = cells.countIn(two, Feeds.stack(mineral.nuggetId(), 1)) + cells.cake().held(mineral) / nugget;
+						double want = 52 * 0.5 * dev.wildcatter.tailings.rock.Rock.SANDSTONE.contained(mineral).doubleValue() / nugget - 18;
+						helper.assertTrue(Math.abs(left - want) < 1e-6, Component.literal("the rest of the " + mineral + " stays, " + want + " nuggets' worth, got " + left + all(cells)));
+					}
 				})
 				.thenSucceed();
 	}

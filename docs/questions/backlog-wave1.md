@@ -1,7 +1,7 @@
 # Backlog Wave 1 (branch `backlog-wave1`, 2026-12-17)
 
 Tim approved the wave and its recommended answers on 2026-12-17. These are the calls made while building it that the approval did not
-name. Format as in [README.md](README.md). Entries 1 and 2 need Tim.
+name. Format as in [README.md](README.md). Entries 1, 2 and 6 need Tim.
 
 ### 1. The rhenium item is 1 kg
 - **Chosen:** 1 kg *(proposed)*; every other by-product item stays 10 kg. About ten molybdenite concentrates make one.
@@ -34,3 +34,12 @@ name. Format as in [README.md](README.md). Entries 1 and 2 need Tim.
 - **Why:** with hoppers leaving nuggets, three minerals through one filter would otherwise jam it for good. Nothing is lost: the cake
   pays them again.
 - **Alternatives:** a third output stack for every mineral; hoppers taking nuggets once the output is full (they would never pack).
+
+### 6. Nuggets with nothing to pack into
+- **Found in review:** fifteen minerals (uraninite, sulfur, halite and others; the list is in flotation-bank.md) have no concentrate or
+  ingot, so their nuggets never pack. The new rule kept them in the electrowinning bank for good: a heap on tuff, with a hopper under the
+  cells, stopped giving uraninite.
+- **Chosen:** a hopper takes those nuggets, as it did in 0.3.1, and loose nuggets that are waiting to pack give way to them.
+- *Needs Tim:* it is an exception to "whole items only". Recommended: keep it, as nothing changes for a heap line already built.
+- **Alternatives:** the bank packs nine into the mineral itself (nine uraninite nuggets to a uraninite, the same as crafting them), so a
+  hopper takes whole items with no exception.

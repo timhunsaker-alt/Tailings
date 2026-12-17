@@ -129,11 +129,19 @@ public enum Mineral {
 		return smeltedId != null ? smeltedId : concentrateId();
 	}
 
-	/** True for an item id that is some mineral's loose nugget, vanilla's iron and gold among them. */
-	public static boolean isNugget(String itemId) {
+	/**
+	 * True when nine of its nuggets pack into {@link #phaseOneProductId()}, which is an item. A mineral with no separator that neither
+	 * floats nor smelts (uraninite, sulfur, halite...) has no concentrate, so its nugget is all a part pays (flotation-bank.md).
+	 */
+	public boolean packs() {
+		return smeltedId != null || separator != null || floats();
+	}
+
+	/** True for an item id that is a nugget waiting for its nine, vanilla's iron and gold among them; false for one that never packs. */
+	public static boolean isLooseNugget(String itemId) {
 		for (Mineral mineral : values()) {
 			if (mineral.nuggetId.equals(itemId)) {
-				return true;
+				return mineral.packs();
 			}
 		}
 		return false;

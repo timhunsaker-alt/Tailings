@@ -452,8 +452,8 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 Approved by Tim on 2026-12-17. Small, finished pieces for the next release, which needs Wildcatter 0.11.0:
 - **The dozer on the coarse-ore stockpile** (questions/dozer-stockpile.md; scene `p7_stockpile_doze`).
 - **Cobalt on a sourced figure and a 1 kg rhenium item** (full-recovery.md, 4c; `ByProductsTest`).
-- **Hoppers take whole items only** under the filter, the electrowinning bank and the separators (flotation-bank.md; scenes
-  `hopper_whole_items`, `hopper_four_minerals`; `FilterCakeTest`).
+- **Hoppers take whole items only** under the filter, the electrowinning bank and the separators, but for nuggets with nothing to pack
+  into, as a heap's uraninite (flotation-bank.md; the five `hopper_` scenes of `DryMillGameTests`; `FilterCakeTest`).
 - **Labels on the HAND / OFF / AUTO selectors** while the Selector Key is held (DESIGN.md, PLC signals; scene `hoa_labels`).
 - **The rope shovel on its outlet's PLC points** (p5-big-machines.md, 32; scene `rope_shovel_plc`).
 - **The `pit_switch_house` scene steadied** (films-hi02.md), and this refresh of the docs.

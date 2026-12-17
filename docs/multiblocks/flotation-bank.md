@@ -162,13 +162,21 @@ Decided with Tim on 2026-11-05 (R4): the final tails go to a `tailings_pond_plac
   ladder pays (a copper ingot, a lead ingot, ...), so an ore block still pays exactly 3.
 - **Hoppers take whole items only (Tim, 2026-12-17).** A hopper under any part that pays by the nuggets rule (the filter, the
   electrowinning bank, the dry mill's separators) takes the ingots and concentrates and leaves the loose nuggets: they stay until nine
-  have packed. Before, a hopper carried each nugget off before it could pack, so no whole item was ever made under one, and a chain
-  into a machine that takes the item (Wildcatter's chlorinator and its zircon) jammed. A hand still takes everything, nuggets too.
+  have packed (a nugget with nothing to pack into is the exception, below). Before, a hopper carried each nugget off before it could
+  pack, so no whole item was ever made under one, and a chain into a machine that takes the item (Wildcatter's chlorinator and its
+  zircon) jammed. A hand still takes everything, nuggets too.
   - **No jam:** when loose nuggets of other minerals hold every output stack, one mineral's go back into the cake to let a whole item
     out. FULL means a whole item waits with nowhere to go, not a nugget.
+  - **Nuggets that never pack (2026-12-17).** Fifteen minerals have no item for nine nuggets to pack into (`Mineral.packs`): the ladder
+    has no separator for them, they do not float and they do not smelt. They are uraninite, pitchblende, sulfur, halite, sylvite,
+    fluorite, bauxite, dolomite, graphite, borax, spodumene, barite, bentonite, pyrolusite and phosphate. Only the electrowinning bank
+    meets them, in the heap pad's liquor (tuff holds only uraninite, and sandstone has a trace of it). Their nugget is all the bank
+    pays, so a hopper takes it, as it did before, and nine still craft into the mineral. Loose nuggets that are waiting to pack give
+    way to it as they do to a whole item, or sandstone's four heavy minerals would hold both stacks and keep its uraninite in.
   - The hand mill (the stamp mill, the hand screen, the shaking table and the magnetic separator) never packs nuggets, so a hopper
     there takes them as before.
-  - NeoForge `hopper_whole_items`, `hopper_four_minerals`; unit test `FilterCakeTest`.
+  - NeoForge `hopper_whole_items`, `hopper_four_minerals`, `hopper_every_nugget`, `hopper_heap_tuff`, `hopper_heap_sandstone`; unit test
+    `FilterCakeTest`.
 
 ## Game test
 `flotationBank` (Fabric client game test):

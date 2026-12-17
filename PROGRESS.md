@@ -11,7 +11,8 @@ Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.0.
   scaling (`ByProducts.GRADE_SCALE`).
 - **Hoppers take whole items only** under the filter, the electrowinning bank and the dry mill's separators. Loose nuggets wait in the
   part; another mineral's go back into the cake when a whole item needs their stack, so the output cannot jam; FULL means a whole item
-  waits (flotation-bank.md).
+  waits (flotation-bank.md). Fifteen minerals have no item to pack into (uraninite from a heap on tuff, `Mineral.packs`): a hopper
+  still takes their nuggets, and the loose ones give way to them. A review found that the first build kept those in for good.
 - **Selector labels:** the six kinds of device with a HAND / OFF / AUTO selector answer Wildcatter's overlay while the Selector Key is
   held. A plant part with nothing to command has no selector now; it stepped one that did nothing.
 - **The rope shovel on its outlet's PLC points** (p5-big-machines.md, 32): RUN is its AUTO; RUNNING, a pulse a pass, POWER and HAND back.
@@ -23,6 +24,9 @@ Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.0.
   NeoForge scenes, three runs, all passed: 44 on what changed and 24 on the plant round it, then 40 of them again at once with the
   server 419 ticks behind. `pit_switch_house` passed in all three; in the busy one the relay tripped 19 ticks after the overload, the
   early trip above. Not run: the full NeoForge suite and any Fabric client scene, so the new labels have not been looked at in a client.
+- **Tests after the review (2026-12-17):** `build` passes with all 275 unit tests, and 28 targeted NeoForge scenes on hoppers, the filter,
+  the dry mill, the leach, the by-products and the smelter. The new scenes `hopper_every_nugget`, `hopper_heap_tuff` and
+  `hopper_heap_sandstone` fail on the code before the fix.
 
 ## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
 
