@@ -4,6 +4,8 @@ Tim decided on 2026-11-22: fix the by-product plant's inputs if the bug is real,
 ingot, for episode 9 of Rock to Metal. Tim was asleep, so each entry below is my best recommendation, built, with its
 alternatives. The spec is [`docs/copper-smelter.md`](../copper-smelter.md).
 
+**Accepted as built by Tim, 2026-12-17:** the whole smelter line, every entry that had no answer of its own.
+
 ## Part 1: the by-product plant's inputs
 
 ### 1. Is the rev2 audit's by-product bug real?

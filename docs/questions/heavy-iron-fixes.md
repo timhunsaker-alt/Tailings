@@ -1,6 +1,6 @@
 # Heavy Iron fixes (branch `heavy-iron-fixes`, 2026-11-22)
 
-Decided while Tim was away, on the best recommendation; each is open for review. The weak spots come from the series plan
+Decided while Tim was away, on the best recommendation. Tim answered #3, #10 and #18 on 2026-12-17, each kept as built. The weak spots come from the series plan
 (`videos/longform/heavy-iron/PLAN.md`, the "Weak" notes for episodes 3, 4, 5 and 7). Format as in [README.md](README.md).
 
 ## Fix 1: the blast (episode 3)
@@ -26,6 +26,7 @@ Decided while Tim was away, on the best recommendation; each is open for review.
 - **Why:** so clearing the zone, or taking cover, matters every time, and the game tests can measure it; a real clearance treats any
   point within flyrock range as struck. *Needs Tim:* this is harsher than chance; a 20 hp villager 90 m behind a default shot loses
   half its health. Cows in the zone die.
+- **Tim (2026-12-17):** kept: flyrock always strikes whoever stands in the open within reach.
 - **Alternatives:** chance only (a player at 80 m almost never hit, so the siren would not matter); a chance falling with distance.
 
 ### 4. The danger zone, the firing point and the siren
@@ -82,6 +83,7 @@ Decided while Tim was away, on the best recommendation; each is open for review.
 - **Chosen:** the ring is the circle's edge, 18 cells, so a ring costs 18 crafted segments or 18 rock (was 28); a stone advance mucks
   48, not 60. Worlds bored before keep their square tunnels; a ring waiting at save time is placed with grout at its corners.
 - **Why:** the lining follows the round bore. *Needs Tim:* fewer segments a ring makes the drive cheaper.
+- **Tim (2026-12-17):** kept: 18 pieces a ring.
 - **Alternatives:** keep charging 28 and place 18 (wasteful and odd).
 
 ### 11. The head drawn round, the wheel always shown
@@ -132,6 +134,7 @@ Decided while Tim was away, on the best recommendation; each is open for review.
 - **Chosen:** no lining; an open or flooded cell round a reamed layer is grouted with cobblestone.
 - **Why:** raise-bored shafts in sound rock usually stand unlined *(unverified)*; lining 5 x 5 walls a metre a minute would cost a stack
   of segments every few minutes. *Needs Tim:* the spec said lining as the TBM's.
+- **Tim (2026-12-17):** kept: the raise stays unlined.
 
 ### 19. Where the raise lies, and the headframe after
 - **Chosen:** the 5 x 5 sits at x 0-4, z 1-5 in the borer's frame (centred on its derrick); the headframe's shaft (x 2-6, z 2-6 in its

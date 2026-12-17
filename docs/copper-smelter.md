@@ -1,6 +1,6 @@
 # The copper smelter line: concentrate to cathode to ingot
 
-**DRAFT: decided on recommendation while Tim was asleep (2026-11-22); not approved.** Tim decided on 2026-11-22 to build a copper
+**Approved as built by Tim, 2026-12-17.** It was decided on recommendation on 2026-11-22, while Tim was asleep. Tim decided on 2026-11-22 to build a copper
 smelter line in Tailings, so that Rock to Metal's episode 9, "Concentrate to Metal", ends on real smelting and refining rather than
 on the pressure filter's direct payout. The choices are in [questions/copper-smelter.md](questions/copper-smelter.md) (#4 on).
 
@@ -20,7 +20,7 @@ That payout stays as an early-game shortcut (#5). This line is the full route, a
   refining and electrorefining, including the per-tonne figures below.
 
 A figure marked *(proposed)* is a textbook value, a scaled value, or a proposal. A figure marked *(unverified)* is from memory and is
-to be checked before approval.
+still to be checked against a source.
 
 ```
  thickened concentrate (pipe) -> PRESSURE FILTER --(touching)--> CONCENTRATE DRYER <- pipeline gas

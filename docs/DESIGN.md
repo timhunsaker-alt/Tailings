@@ -516,8 +516,9 @@ in `PitPowerTest`), the rope shovel's parts in `pit.RopeShovelLayout`.
   adds 400 m; sneak-click with a reel takes it off and gives the reels back. What is paid out is the path driven (reeled in coming back,
   never under the straight line); past its length the move is refused, CABLE END. A jump of over 8 m tears it out (a ground fault).
   Each tick the machine answers its outlet with what it draws and its peak, and has power while its outlet is closed and its end is at
-  90 % of the nominal or more; under that it reads LOW VOLTAGE and its drives stay stopped 10 s. Drawn as a black rod from the coupler
-  along the straight line to the machine's back, lying on the ground.
+  90 % of the nominal or more; under that it reads LOW VOLTAGE and its drives stay stopped 10 s. Drawn as a black cable from the
+  coupler toward the machine's back along the straight line, lying on the ground under each metre and hanging in a curve off a crest
+  (`pit.CableDrape`), not along the path it was paid out on.
 - **Electric machines** (`PitVehicleEntity.electric`): on its cable a machine burns no diesel; the work its engine would have made is
   what it draws. It reads NO CABLE, OUTLET OPEN, TRIPPED, GROUND FAULT, CABLE END or LOW VOLTAGE when it has no power. The drill's panel
   has **Electric** (600 kW, as its diesel).

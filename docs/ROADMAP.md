@@ -1,6 +1,6 @@
 # Tailings — Roadmap
 
-Phases 0 through 3 are **done** and on `main`. **The realignment with Wildcatter (R) is CURRENT**, then Phase 4. One phase is the current target. "Done" here means the behavior is in the code, `./gradlew build` passes, and `:neoforge:runGameTestServer` passes. There is no Field Manual yet, and there is no Fabric client game-test task.
+Every phase below is **done**: phases 0 to 4, the realignment with Wildcatter (R), the open pit (P1 to P7), L1 to L8, Wave B and the copper smelter. Releases 0.1.0 (2026-11-19) to 0.3.1 (2026-12-10) are out. **CURRENT: backlog Wave 1** (2026-12-17, branch `backlog-wave1`, below). "Done" here means the behavior is in the code, `./gradlew build` passes, and `:neoforge:runGameTestServer` passes. The Fabric client scenes and films run with `:fabric:runClientGameTest`. There is no Field Manual yet.
 
 ## Phase 0 — Set up — done
 
@@ -333,9 +333,9 @@ balance at up to 10 m/s between the `measuring_flask` at the shaft bottom and th
 beside it, which feeds a belt. The L3 bottom-dump station's apron feeder feeds the flask. About 270-280 t/h from 150 m. Reads STOPPED,
 WINDING, WAITING FOR ORE, BIN FULL, NOT BUILT; PLC FILL (the bin) and SKIP DUMPED. NeoForge scenes `shaft_hoist`, `shaft_not_built`,
 `shaft_flask_feed`, `shaft_bin_full`, `shaft_power`; unit tests `HoistingTest`; the client film `shaft_hoist`. Accepted by Tim 2026-11-19.
-- **Still to build, planned (the spec's "Still to build"):** L4b the raise borer (pilot and ream, cuttings into the drive); L4c the cage
-  on the second drum (CAGE mode, riding, two landings); the shaft as the drive's return airway (with L1 ventilation); then the spec's
-  "Left out": Koepe hoists, rope stretch and inspection, overwind, sinking by drill and blast, several levels, lowering the TBM down
+- **Built since (2026-11-22 and 23):** L4b the raise borer and L4c the cage (questions/heavy-iron-fixes.md), the cage's own winder and its
+  landings' call buttons ([multiblocks/cage-winder.md](multiblocks/cage-winder.md)).
+- **Still to build:** the shaft as the drive's return airway (with L1 ventilation); then the spec's "Left out": Koepe hoists, rope stretch and inspection, overwind, sinking by drill and blast, several levels, lowering the TBM down
   the shaft.
 
 ## Later — L5: paste backfill (2026-11-10)
@@ -448,21 +448,30 @@ rule (the filter's direct copper at 85 % in new worlds). **Later:** an electric 
 Wildcatter's VPSA; anode scrap back to the anode furnace and anode slimes to a precious-metals plant; the electrolyte's bleed and
 heating; a cathode shaft furnace and casting machine; batch converting with ladles and a crane; granulated slag as an item; the electrowinning bank paying cathodes.
 
+## Backlog Wave 1 (2026-12-17, branch `backlog-wave1`)
+Approved by Tim on 2026-12-17. Small, finished pieces for the next release, which needs Wildcatter 0.11.0:
+- **The dozer on the coarse-ore stockpile** (questions/dozer-stockpile.md; scene `p7_stockpile_doze`).
+- **Cobalt on a sourced figure and a 1 kg rhenium item** (full-recovery.md, 4c; `ByProductsTest`).
+- **Hoppers take whole items only** under the filter, the electrowinning bank and the separators (flotation-bank.md; scenes
+  `hopper_whole_items`, `hopper_four_minerals`; `FilterCakeTest`).
+- **Labels on the HAND / OFF / AUTO selectors** while the Selector Key is held (DESIGN.md, PLC signals; scene `hoa_labels`).
+- **The rope shovel on its outlet's PLC points** (p5-big-machines.md, 32; scene `rope_shovel_plc`).
+- **The `pit_switch_house` scene steadied** (films-hi02.md), and this refresh of the docs.
+- **Waiting:** the lined cell counting thick slurry rightly waits for a Wildcatter release (Known gaps, "Thickened tails").
+
 ## Later, not scheduled
 - **Time scale (Tim, 2026-11-10): built 2026-11-19 (wave A).** Tailings reads Wildcatter's `timeScale` (1:1 to 50:1, spec
   `wildcatter/docs/time-scale.md`): the paste cure scales with it, and Tailings' rules are on the same World Rules screen (scenes
   `paste_cure_time_scale`, `rules_on_world_rules_screen`; client shot `world_rules`).
 - Ventilation of the drive: built as L1 (above).
 - Magnetic separation for ilmenite, and electrostatic separation for rutile and zircon: built as L6, the dry mill (above). Magnetite for vanilla iron is already the phase 1 separator.
-- Dense-medium separation: built as L7 (above). X-ray ore sorting as its own machine. The dump sorter is a stand-in, not that machine.
-- Dense-medium separation, and X-ray ore sorting as its own machine (X-ray sorting built as L8, above). The dump sorter is a stand-in, not that machine, and stays.
-- A shaft and hoist (headframe, skip) instead of the decline: built as L4 (above); the raise borer and the cage are still to build.
+- Dense-medium separation: built as L7 (above). X-ray ore sorting as its own machine: built as L8 (above). The dump sorter is a stand-in, not that machine, and stays.
+- A shaft and hoist (headframe, skip) instead of the decline: built as L4 (above), with the raise borer, the cage and its winder.
 - Battery locomotives charged from Wildcatter receptacles, for unpowered track: built as L2 (above).
 - Bottom-dump cars over a grizzly: built as L3 (above).
-- Open-pit and strip mining: scheduled, waves P1-P7 (above).
-- Paste backfill of old stopes with tailings.
-- From P6's spec, Left out: cast blasting (the blast throwing overburden into the spoil); hand control of the dragline's swing, drag
-  and hoist; highwall and spoil-pile failures; rehandle (the dragline digging its own spoil again); bucket-wheel excavators and spreaders.
+- Open-pit and strip mining: built, waves P1-P7 (above).
+- From P6's spec, Left out: cast blasting (the blast throwing overburden into the spoil); rehandle (the dragline digging its own spoil
+  again); bucket-wheel excavators and spreaders. Hand control and slope failures were built in Wave B (above).
 - From P5's spec, Left out: electric-drive and trolley-assist ultra trucks; tyre heat and the ton-km-per-hour limit; cable damage,
   cable crossings and the cable reel truck; shovel tooth wear and the dipper's door trip as its own action.
 - Paste backfill of old stopes with tailings: built as L5 (above).
@@ -481,11 +490,13 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 - **The rock breaker has no seat (P7a):** it breaks a boulder by itself while its motor runs (p7-pit-line.md, 5).
 - **No mill start interlock (P7b):** a direct start draws six times the current and trips its breaker; nothing refuses it
   (p7-pit-line.md, 21). No scene starts a mill on a real 8 MW supply.
-- **The pit line runs on the unrated steel pipe (P7b):** 1 m³/s through one pipe; a large-bore line is proposed for Wildcatter
-  (p7-pit-line.md, 27).
-- **The lined cell takes 72 t/h (P7c):** Wildcatter's decant tower takes 20 kg a tick; the pit line's underflow is about 1,670 t/h, so it
-  needs over 20 lined cells or its thickener backs up (p7-pit-line.md, 40).
+- **The pit line runs on the unrated steel pipe (P7b):** 1 m³/s through one pipe (p7-pit-line.md, 27). Wildcatter has had a rated 600 mm
+  slurry pipe since 0.7.0; the pit line has not been moved to it or tested on it.
+- **The pit line needs a lined cell of about 300 m² (P7c):** its underflow is about 1,670 t/h, 23 kg a tick. Wildcatter's decant tower
+  takes 20 kg a tick (1,440 t/h) for each 256 m² of its cell's floor since its 0.7.0; a tower placed before that stays at 20 kg a tick.
+  On a smaller cell the thickener backs up (p7-pit-line.md, 40).
 - **The row's air line is instrument tubing (P7c):** Wildcatter's air tubing stands for a 600 mm air header (p7-pit-line.md, 36).
+  Wildcatter has had that header since 0.7.0; the tank cells do not take it yet.
 - **The column cleaners are optional (P7c; kept, Tim 2026-11-19):** the concentrate thickener takes the row's rougher concentrate too and pays the same
   (p7-pit-line.md, 37).
 - **Empty piece models shared only for the 45 m thickener (P7c):** the older big parts still write a model for every empty cell
@@ -512,8 +523,9 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
   running at 6 m/s, drawn block by block, decisions 18-25):** wedge and toppling failures; shovel benches and truck dumps (only the dragline's own highwall and spoil, Tim's answer); presplit blasting,
   drains, slope radar; the station's chart screen (it reads out in chat).
 - **Two paints on the dragline (P6):** as the rope shovel's: its parts in Wildcatter's materials, the lifted machine in Ludo's.
-- **The cable is drawn straight (P5a, decision 9):** from the coupler to the machine along the ground, not along the path it counts; it
-  is drawn while the machine is near enough to be tracked (about 256 blocks for the rope shovel).
+- **The cable is not drawn along its path (P5a, decision 9):** it runs straight from the coupler to the machine, lying on the ground and
+  hanging off a crest in a curve since 2026-11-23 (films-hi02.md), while the metres it counts are the path driven. It is drawn while the
+  machine is near enough to be tracked (about 256 blocks for the rope shovel).
 - **Cables are not damaged, bridged or carried (P5, spec Left out):** trucks and dozers drive over them; no cable crossings, no reel
   truck to move one, no damage.
 - **A shovel moves as one box (P5c, P5d):** its house swings in the drawing only; the swing does not collide, and the rope shovel's box is
@@ -526,7 +538,7 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 - **Flyrock is drawn but not a block in the air (heavy-iron-fixes):** every firing hole's fragments and a bad hole's blocks of flyrock
   are drawn on their arcs (one `flyrock` entity a hole carries them), flown on the server and landed; a fragment lands as dust, not a
   block. One landing in an unloaded chunk is lost. Who is struck is decided as the hole fires (one fragment aimed at each person or
-  mob in the open within reach); someone who runs after the siren is missed. No camera shake for players near a blast.
+  mob in the open within reach: always, not by chance; kept, Tim 2026-12-17); someone who runs after the siren is missed. No camera shake for players near a blast.
 - **The muck pile has no throw (heavy-iron-fixes):** the broken face slumps to its 37 degree angle of repose and the swell spills off
   the face; a real good shot also throws the pile forward one to two bench heights, which is not modelled. Every hole still makes the
   same muck (fragmentation not modelled).
@@ -575,10 +587,10 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 - **No new L2/L3 sounds:** the battery locomotive uses the trolley locomotive's loop, the doors `muck_tip`; the charger is silent.
 - **The battery locomotive has no PLC points of its own (L2):** it has no control cable as it moves; the spec puts its points on the
   charger, which has them (CHARGING, FULL, CHARGE) (questions/gaps2.md, 8).
-- **The raise borer is plain (L4b, heavy-iron-fixes):** its pilot and reamer head are not drawn in the hole, its raise is unlined, and
-  the collar slab under it is left for the player; the hoist only checks the skips' compartments are clear,
-  not the cage's; the cage has no call-button blocks (the headframe and flask take calls) and one level
-  (questions/l4-shaft.md, 1, 2). Planned in shaft-and-hoist.md, "Still to build".
+- **The raise borer's raise is unlined (L4b, heavy-iron-fixes; kept, Tim 2026-12-17),** and the collar slab under it is left for the
+  player. Its drill string, pilot and reamer are drawn in the hole since films-hi07.
+- **The cage serves one level (L4c):** the collar and the shaft bottom. A button beside the headframe or the flask calls it. The hoist only
+  checks the skips' compartments are clear, not the cage's (questions/l4-shaft.md, 1, 2).
 - **The hoist motor draws its full 450 kW while it runs (L4):** Wildcatter 0.5.1's motor has no part load, so the real lift (346 kW,
   less between winds) is not modelled (questions/l4-shaft.md, 8).
 - **A 3 t skip against a 1,555 t car (L4; kept, Tim 2026-11-19):** the hoist is right in tonnes but takes over five hours to lift one
@@ -643,7 +655,7 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
   before an end it is some 15 m to one side and backs in at an angle. A truck whose tail passes the end within 4 m of the line now
   stops there (before, it circled behind the end for ever); it may tip up to a few metres past a DUMP POINT stake.
 
-- **The old `dewatering_pump` is a legacy block (R6c):** no recipe, out of the creative tab, doing nothing. Ships in 0.1.0, the first release, and goes in the release after (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8).
+- **The old `dewatering_pump` is a legacy block (R6c):** no recipe, out of the creative tab, doing nothing. It was to go in the release after 0.1.0 (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8); it is still in 0.3.1, and its removal is not scheduled yet.
 - **The running machine collides as one box (R6b),** not the parts' exact shapes, and it does not turn on the grade: the box is its outline, raised at the rear when pitched. Left with a plan (docs/questions/tbm-gaps.md 7): the game collides an entity by one box, and the bore is the machine's own 8 x 8 section, so it differs from the parts only beside the main beam and in the corners on the grade.
 - **The loading point reaches a train's length behind the conveyor (TBM gaps),** 29 rows, so every car loads; nothing is drawn over it (a real back-up is longer than the train, or has a shuttle belt).
 - **The reel gantry's transformer is built at the cable junction (TBM gaps),** a real part of the circuit, but at the cable's fixed end: the trailing cable's own impedance is not modelled.
@@ -651,7 +663,7 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 - **Standing on the moving machine waits (decided with Tim, R6).** Riding is a seat in the cab.
 - **The headlight's light is a vanilla light block.** The model lamp is full bright. The entity also places `minecraft:light` at level 15 on the block above the rail, and removes it when the train leaves. That block is what actually lights the tunnel.
 - **The hand-line machines are plain cubes (2026-11-09 art wave).** Stamp mill, hand screen, shaking table and magnetic separator have their own Ludo textures now, but are still one textured cube each, not models; the crushing, flotation and dump parts are real models since R3.
-- **The old `tailings_pond_placeholder` is a legacy part (4d):** no recipe, out of the creative tab; an old plant's pond goes on working. Wildcatter's lined cell takes tails now. A few scenes still end their line in it, as it can read the tails' assay and the tower does not keep one. Kept, with the other legacy parts, in 0.1.0; removed in the release after (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8).
+- **The old `tailings_pond_placeholder` is a legacy part (4d):** no recipe, out of the creative tab; an old plant's pond goes on working. Wildcatter's lined cell takes tails now. A few scenes still end their line in it, as it can read the tails' assay and the tower does not keep one. To go with the other legacy parts (above); still in 0.3.1.
 - **Still staged in the playthrough (R10, 4d, 13i):** the PLC's control deck, its 24 V steam set and the control cable to each machine, placed rather than crafted (not in the bill), digging the pit, the gas and diesel in the generators, the acid in its tank, the hole and the bucket of water under the pump, the raw materials, the forced chunks, and peaceful difficulty (a creeper in the pit killed the player during the placing in one run). The plant's water is real now, from the process pump and the cell's decant.
 - **The scavengers' concentrate has its own thickener and filter in the playthrough (4d),** only as that was the shorter layout; a pipe to the main thickener works too.
 - **Concentrate is mineral only (R4b; kept, plant-gaps decision 10).** The bank's concentrate carries the recovered mineral at 30 % solids; the gangue in a real concentrate, and the thickener's overflow water, are left out. Since the assay is in kg (plant-gaps) its mass is the real mineral's.
@@ -661,10 +673,10 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 - **A blocked belt stops at once (plant-gaps).** A run whose head end cannot deliver stops where its rock is; there is no spill or chute switch to reset.
 - **The sorter screen is drawn by code (plant-gaps):** flat panels, no texture, a "W" button a side.
 - **Holds (R4a, proposed):** a dry part holds one 2.7 t block; a slurry part about 10 s of its flow; a belt can carry three times the plant rate; the grizzly passes 30 %, the screen 15 % of crushed and 40 % of gravel; the screen's gravel face takes 35 % of crushed (plant-gaps); an ingot counts 100 kg of metal in the assay (plant-gaps).
-- **Old items (R3).** `flotation_cell` and `dump_station` are kept for one release as items that craft back into iron: they ship in 0.1.0 and go in the release after (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8).
+- **Old items (R3).** `flotation_cell` and `dump_station` are kept as items that craft back into iron, to go with the other legacy parts (above); still in 0.3.1.
 - **One node a metre of track (R5b).** Each rail is a node on Wildcatter's circuit, and Wildcatter solves at most 4,000 nodes in one circuit (grid included): a very long drive needs its own rectifier further in, on track not joined to the first. Past the limit the track is dead and says so: the rectifier's readout, a stopped train's status and a chat line to players near it ("TRACK TOO LONG"). A line split by unloaded chunks loses its far end until they load.
-- **The client films ran before the world rules (answers):** the Fabric client scenes make a new world, so the rules are on in them;
-  only `dms_floats_belt` was filmed since. A film whose TBM runs over a minute with no fan would now stop NO VENTILATION.
+- **The client scenes run with the world rules on (answers):** they make a new world. A scene whose TBM runs over a minute with no fan
+  stops, NO VENTILATION.
 - **Train damage is a config file, not a gamerule.** `config/tailings-train.properties`. Missing file means damage is on and the amount is 8.
 - **Couplings never break (R5a).** Decided with Tim: a loaded 10-car train would need about 215 kN on the 1-in-2 decline. Breaking couplings and cut cars rolling back wait.
 - **Sound levels are not tuned by ear (R8).** The volumes in `sound.md` were set from the files' levels. The tests prove each sound starts, not how it sounds together. The films have no audio: `screencapture` can only record a microphone.
@@ -695,4 +707,8 @@ Other stand-ins worth knowing:
 9. A rule that changes how an existing world plays is a per-world rule, on in new worlds and off in existing ones, changeable by
    command. Decided 2026-11-10 (answers #23).
 
-Still open, from the specs: which extra vanilla ores (redstone, lapis) join the ladder.
+10. No extra vanilla ore joins the ladder: redstone and lapis get no new source (specs-tailings.md, X-2). Decided 2026-12-17.
+11. The copper smelter line stands as built. Flyrock always strikes whoever stands in the open, a tunnel ring is 18 pieces, and a raise
+   is left unlined. Decided 2026-12-17.
+12. By-products stay paid at ten times their real share, as a game scaling, until they have a use. Decided 2026-12-17.
+13. A hopper under a part that pays nuggets takes whole items only. Decided 2026-12-17.

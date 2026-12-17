@@ -360,6 +360,9 @@ as in `README.md` here. **#11, #14, #21 and #27 most need your eye; for P7c, #33
   pit line needs over 20 lined cells to keep its thickener from backing up. Raise the tower's rate in Wildcatter (or let a cell have
   several spigots)? The tower also counts slurry as 40 % solids where the underflow is 60 % (as with P4 today).
 - **Why:** the plan said to reuse P4's stage; the tower's rate is Wildcatter's.
+- **Corrected 2026-12-17:** 20 kg a tick is 400 kg/s, 1,440 t/h, not 72 t/h. The underflow's 1,670 t/h is 23 kg a tick, so one tower
+  was nearly enough. Since Wildcatter 0.7.0 a tower takes 20 kg a tick for each 256 m² of its cell's floor, so one cell of 300 m² takes
+  it all. How the tower counts the thick underflow's solids is still open (ROADMAP, Known gaps).
 - **Alternatives:** a tailings pipeline part with its own sink (the spec's Left out: pumping stations).
 
 ### 41. The PLC points

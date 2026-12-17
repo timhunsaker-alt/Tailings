@@ -1,6 +1,6 @@
 # Progress
 
-Newest first. Everything below is on `main` and ships in 0.1.0, the first public release (2026-11-19); the full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
+Newest first. Releases: 0.1.0 (2026-11-19, the first), 0.2.0, 0.2.1, 0.3.0 and 0.3.1 (2026-12-10); what each holds is in [CHANGELOG.md](CHANGELOG.md). Backlog Wave 1 below is on its branch, not yet released. The full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
 
 ## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
 

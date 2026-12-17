@@ -38,7 +38,7 @@ answer still has to be built, that line ends "built in" and the commit. Decision
 | Tailings | `l2-l3-trains.md` | 20 | battery locomotives and their charger, bottom-dump cars over a track grizzly (merged) |
 | Tailings | `l1-ventilation.md` (merged) | 19 | the drive's fan, duct, booster, the TBM's duct cassette, stale air |
 | Tailings | `l4-shaft.md` (merged) | 21 | the shaft and hoist: headframe, hoist house, skips in balance, the measuring flask, the headframe bin |
-| Tailings | `heavy-iron-fixes.md` | open | the Heavy Iron fixes: flyrock and the muck pile, the dozer's tracks and spreading, the round bore, the cage |
+| Tailings | `heavy-iron-fixes.md` | 19 | the Heavy Iron fixes: flyrock and the muck pile, the dozer's tracks and spreading, the round bore, the cage |
 | Tailings | `l5-paste.md` (merged) | 22 | paste backfill: the paste filter, mixer and pump, fill bulkheads and outlet, curing, cement |
 | Tailings | `l6-dry-mill.md` (merged) | 16 | the dry mill: scavenger spirals, the fluid-bed dryer, the three separators, the HMC bag |
 | Tailings | `l7-dms.md` (merged) | 16 | dense-medium separation: deslime screen, DMS cyclone module, drain-and-rinse screens, medium recovery, ferrosilicon |
@@ -52,8 +52,8 @@ answer still has to be built, that line ends "built in" and the commit. Decision
 | Tailings | `plant-motion.md` | 3 | the crushers and apron feeders move (2026-11-19) |
 | Tailings | `wave-a.md` | - | Wave A (2026-11-19): decisions taken building Tim's 11-19 answers |
 | Tailings | `dragline-hand-control.md` (branch `spec-dragline-hand`) | 8 | Wave B (answered 2026-11-19): the dragline by hand, highwall and spoil failures (world rule `slope_failures`) |
-| Tailings | `copper-smelter.md` (branch `copper-smelter`) | - | the by-product plant's missing concentrates (bug fixed), the copper smelter line from concentrate to ingot |
-| Tailings | `dozer-stockpile.md` (branch `dozer-stockpile`) | 3 | the dozer on the coarse-ore stockpile (bug fixed): it takes stockpile rock and lays it back crushed |
+| Tailings | `copper-smelter.md` (accepted 2026-12-17) | 19 | the by-product plant's missing concentrates (bug fixed), the copper smelter line from concentrate to ingot |
+| Tailings | `dozer-stockpile.md` (accepted 2026-12-17) | 3 | the dozer on the coarse-ore stockpile (bug fixed): it takes stockpile rock and lays it back crushed |
 | Wildcatter | `ammonia-plant.md` | 14 | the ammonia plant (0.6.0) |
 | Wildcatter | `phase14-gas-power.md` | 19 | Phase 14b-e: gas and power quick wins (and the solver's closing angle) |
 | Wildcatter | `protection-gaps.md` | 28 | relays, switchgear, poles, service drops |

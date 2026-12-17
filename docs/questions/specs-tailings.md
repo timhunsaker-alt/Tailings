@@ -390,6 +390,7 @@ Built on these choices (2026-11-09); what building it decided is in [p4-dry-stac
   it is Tim's call. Coal stays out: a washery cleans coal but does not multiply it, and the ladder does not fit.
 - **Alternatives:** redstone with a written game route (on the cinnabar model, a sulfide that floats); lapis by gravity (lazurite is light,
   it would not concentrate).
+- **Tim (2026-12-17):** closed: redstone and lapis get no new source.
 
 ### X-3. Copper's ladder against vanilla's drop
 - **Chosen:** flagged with X-1: plain mining of vanilla copper gives 2-5 raw (3.5 average), so the 1x is 3.5 ingots, not 1 (Decision 3

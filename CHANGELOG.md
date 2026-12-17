@@ -14,8 +14,8 @@ It requires Wildcatter 0.11.0.
 
 ### The by-product plant
 
-- **Changed:** nickel concentrate gives less cobalt. The plant now works from the 1.28 % measured in real nickel ore from Sudbury, Canada,
-  where it used to assume 3 %. One pentlandite concentrate gives five or six cobalt, where it gave thirteen.
+- **Changed:** nickel concentrate gives less cobalt. The plant now works from the 1.28 % measured in real pentlandite, the nickel mineral,
+  from Sudbury, Canada. It used to assume 3 %. One pentlandite concentrate gives five or six cobalt, where it gave thirteen.
 - **Changed:** a rhenium item now stands for 1 kg, where it stood for 10 kg. You get one from about ten molybdenite concentrates, where it
   took about a hundred. Rhenium you already have stays in your chests as it is.
 - By-products still pay at ten times their real share, which is a choice for play.

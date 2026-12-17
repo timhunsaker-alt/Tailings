@@ -46,8 +46,14 @@ Also allowed by Wildcatter's rules:
 Tailings also processes vanilla ores: iron, copper and gold, and any others whose mineral fits a real recovery route (see
 ROADMAP). **One vanilla ore smelted plainly gives 1 ingot, the 1x. Run through the full machine line it gives 4 ingots, the
 4x**, by the same ladder: gravity or magnetic concentration 2 ingots, flotation 3, full recovery with leaching 4. The
-ingot stands in for 25 % of the ore's metal, as a Wildcatter drop does for its mineral. Raw ore items (raw iron, raw copper,
-raw gold) and the ore blocks both enter the line.
+ingot stands in for 25 % of the ore's metal, as a Wildcatter drop does for its mineral.
+
+- **Only ore blocks enter the line** (decided by Tim, 2026-11-10; ROADMAP, Decisions 8): mined with Silk Touch, by the tunnel boring
+  machine or by blasting. Raw ore items (raw iron, raw copper, raw gold) and an ore's mined drop are no plant feed.
+- **Copper's block holds 14 ingots** (Tim, 2026-11-19): a copper ore drops 2 to 5 raw copper, 3.5 on average, so its ladder is 3.5, 7,
+  10.5 and 14 ingots. Iron and gold hold 4.
+- **Redstone and lapis get no new source** (Tim, 2026-12-17): they stay as vanilla has them and do not join the ladder. Redstone has no
+  real mineral to recover, and lapis is a gem rock (`questions/specs-tailings.md`, X-2).
 
 ## Pillars (in priority order)
 1. **The mine-to-mill chain.** Every feature serves rock out of the ground and mineral out of the rock.
