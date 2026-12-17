@@ -8,18 +8,18 @@ Version **0.1.0**. License [CC0](LICENSE).
 
 ## Install
 
-You need Minecraft 26.3, Java 25, and Wildcatter 0.4.1 or newer built for the same loader.
+You need Minecraft 26.3, Java 25, and Wildcatter 0.11.1 or newer built for the same loader.
 
-**Fabric:** Fabric Loader 0.20.1 or newer, Fabric API `0.165.0+26.3`, the Wildcatter Fabric jar, and `tailings-fabric-0.1.0.jar`.
+**Fabric:** Fabric Loader 0.20.1 or newer, Fabric API `0.165.0+26.3`, the Wildcatter Fabric jar, and `tailings-fabric-0.3.2.jar`.
 
-**NeoForge:** NeoForge 26.3.0.101 or newer, the Wildcatter NeoForge jar, and `tailings-neoforge-0.1.0.jar`.
+**NeoForge:** NeoForge 26.3.0.101 or newer, the Wildcatter NeoForge jar, and `tailings-neoforge-0.3.2.jar`.
 
-Put the Tailings jar and the Wildcatter jar in the instance `mods` folder. `fabric.mod.json` and `neoforge.mods.toml` both require `wildcatter` at `[0.3.0,)`.
+Put the Tailings jar and the Wildcatter jar in the instance `mods` folder. `fabric.mod.json` and `neoforge.mods.toml` both require `wildcatter` at `[0.11.1,)`.
 
-Wildcatter 0.4.1 is not on Maven. The release jars are:
+Wildcatter 0.11.1 is not on Maven. The release jars are:
 
-- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.4.1/wildcatter-fabric-0.4.1.jar
-- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.4.1/wildcatter-neoforge-0.4.1.jar
+- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.1/wildcatter-fabric-0.11.1.jar
+- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.1/wildcatter-neoforge-0.11.1.jar
 
 ## What you can do now
 
