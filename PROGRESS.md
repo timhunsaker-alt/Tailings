@@ -2,6 +2,28 @@
 
 Newest first. Releases: 0.1.0 (2026-11-19, the first), 0.2.0, 0.2.1, 0.3.0 and 0.3.1 (2026-12-10); what each holds is in [CHANGELOG.md](CHANGELOG.md). Backlog Wave 1 below is on its branch, not yet released. The full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
 
+## Backlog Wave 1 (2026-12-17, branch `backlog-wave1`)
+
+Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.0.
+- **The dozer on the coarse-ore stockpile** merged from `dozer-stockpile` (its film scene left out); its three choices are accepted.
+- **By-products** (full-recovery.md, 4c): cobalt is 1.28 % of pentlandite, the Handbook of Mineralogy's analysis from Sudbury, not an
+  unsourced 3 %; a rhenium item is 1 kg *(proposed)*, about ten molybdenite concentrates. Real shares times ten stays, named as a game
+  scaling (`ByProducts.GRADE_SCALE`).
+- **Hoppers take whole items only** under the filter, the electrowinning bank and the dry mill's separators. Loose nuggets wait in the
+  part; another mineral's go back into the cake when a whole item needs their stack, so the output cannot jam; FULL means a whole item
+  waits (flotation-bank.md).
+- **Selector labels:** the six kinds of device with a HAND / OFF / AUTO selector answer Wildcatter's overlay while the Selector Key is
+  held. A plant part with nothing to command has no selector now; it stepped one that did nothing.
+- **The rope shovel on its outlet's PLC points** (p5-big-machines.md, 32): RUN is its AUTO; RUNNING, a pulse a pass, POWER and HAND back.
+- **`pit_switch_house` steadied:** it times the trip from the relay's own measurements. The relay itself still counts the time since the
+  solve before its first reading over the pickup, so it can trip up to one solve (about 0.15 s) early: a question for Tim.
+- **Docs:** README, VISION, ROADMAP and the closed questions brought up to date; Timbers' request filed in ROADMAP's Ideas.
+- **Not done here:** the lined cell counting thick slurry rightly; it waits for a Wildcatter release.
+- **Tests (2026-12-17):** `build` passes for both loaders with all 274 unit tests (new: `ByProductsTest`, `FilterCakeTest`). Targeted
+  NeoForge scenes, three runs, all passed: 44 on what changed and 24 on the plant round it, then 40 of them again at once with the
+  server 419 ticks behind. `pit_switch_house` passed in all three; in the busy one the relay tripped 19 ticks after the overload, the
+  early trip above. Not run: the full NeoForge suite and any Fabric client scene, so the new labels have not been looked at in a client.
+
 ## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
 
 Visual and sound only (Tim, 2026-12-10, for Shorts): throughput, recipes, power and inventories are unchanged.
