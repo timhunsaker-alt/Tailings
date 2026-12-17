@@ -477,6 +477,16 @@ Approved by Tim on 2026-12-17. Small, finished pieces for the next release, whic
 - Paste backfill of old stopes with tailings: built as L5 (above).
 - PLCs: moved to Wildcatter's Phase 13 (docs/multiblocks/plc.md there). Tailings' machines, belts, sorter, TBM and track take its signals as wave 13i.
 
+### Ideas from Timbers (its request, filed 2026-12-17; not scheduled)
+Timbers is the planned logging and lumber add-on. It proposed these in its `docs/VISION.md` ("Wildcatter needs", "Tailings and Farmings";
+decided there 2026-12-02). Neither mod depends on the other, and nothing here is decided or sized for Tailings yet.
+- **Arsenic for treated wood (Timbers T12).** CCA preservative needs arsenic. Timbers proposes making it here by roasting
+  arsenopyrite, which drives the arsenic off as arsenic trioxide fume. Tailings would need an arsenopyrite feed, a roaster and
+  a way to catch the fume *(proposed; no figures yet)*. Until it exists Timbers uses a placeholder CCA concentrate, and its creosote
+  comes first, so nothing there waits on this.
+- **Ties for the mine track.** Timber ties (sleepers) from Timbers under Tailings' mine rail.
+- **Mine timber.** Sets, cribbing and lagging from Timbers as ground support in a drive.
+
 ## Known gaps and stand-ins
 
 - **By-products pay ten times their real share (4c; kept for now, Tim 2026-12-17):** a game scaling, so the by-product plant pays more
