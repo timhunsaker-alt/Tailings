@@ -99,7 +99,7 @@ public final class DryMillStages {
 			if (bag == null) {
 				break;
 			}
-			if (!filter.emitTo(Flotation.OUTPUT_SLOTS, HeavyMineralConcentrateItem.of(TailingsItems.HEAVY_MINERAL_CONCENTRATE, bag))) {
+			if (!Flotation.emitOverLoose(filter, Flotation.OUTPUT_SLOTS, HeavyMineralConcentrateItem.of(TailingsItems.HEAVY_MINERAL_CONCENTRATE, bag))) {
 				store.clear();
 				store.add(before);
 				break;
@@ -158,7 +158,7 @@ public final class DryMillStages {
 			public void tick(PlantBlockEntity part) {
 				Flotation.pay(part, OUTPUT_SLOTS);
 				if (part.hmc().isEmpty()) {
-					part.say(full(part) ? "FULL: take the products" : "NO FEED");
+					part.say(Flotation.full(part) ? "FULL: take the products" : "NO FEED");
 					return;
 				}
 				part.want();
@@ -166,7 +166,7 @@ public final class DryMillStages {
 					part.say("waiting for its motor");
 					return;
 				}
-				if (full(part)) {
+				if (Flotation.full(part)) {
 					part.say("FULL: take the products");
 					return;
 				}
@@ -198,15 +198,6 @@ public final class DryMillStages {
 				part.setChanged();
 			}
 		};
-	}
-
-	private static boolean full(PlantBlockEntity part) {
-		for (Mineral mineral : part.cake().minerals()) {
-			if (part.cake().held(mineral) >= mineral.nuggetAmount().doubleValue()) {
-				return true;
-			}
-		}
-		return false;
 	}
 
 	static final Stage RER = separator(Machine.RER_SEPARATOR, "taking the ilmenite on the magnet");

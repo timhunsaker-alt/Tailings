@@ -2226,6 +2226,10 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 
 	@Override
 	public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+		// a hopper takes whole items only: the loose nuggets stay until nine have packed into one (flotation-bank.md; Tim, 2026-12-17)
+		if (pays() && dev.wildcatter.tailings.rock.Mineral.isNugget(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString())) {
+			return false;
+		}
 		return (slot == 1 || slot == 2 && pays() || slot >= 3 && slot <= 4 && dev.wildcatter.tailings.plant.DryMill.separates(machine())) && side != Direction.UP;
 	}
 }

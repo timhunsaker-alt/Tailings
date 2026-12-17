@@ -48,6 +48,8 @@ motor on Wildcatter generator sets. Decided while Tim was away (2026-11-22), eac
 ## 6. The filter pays nuggets into the hopper
 - The hopper under each filter takes the copper nuggets before nine pack into an ingot (as episode 4 found for zircon). The cards count
   copper paid in ingots' worth, nuggets and ingots together; the narration says the filter pays nuggets, nine to an ingot.
+- **Answered (Tim, 2026-12-17) and built:** hoppers take whole items only; the nuggets stay in the filter until nine pack
+  (flotation-bank.md). The cards of films made before then show nuggets in the hopper; their totals are the same.
 
 ## 7. The small bank's froth is not animated
 - Only the pit row's tank and column cells draw a moving froth. The bank's eight cells are one still model; the cold open and the froth

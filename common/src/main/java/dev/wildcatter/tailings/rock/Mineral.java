@@ -129,6 +129,16 @@ public enum Mineral {
 		return smeltedId != null ? smeltedId : concentrateId();
 	}
 
+	/** True for an item id that is some mineral's loose nugget, vanilla's iron and gold among them. */
+	public static boolean isNugget(String itemId) {
+		for (Mineral mineral : values()) {
+			if (mineral.nuggetId.equals(itemId)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean vanillaNugget() {
 		return nuggetId.startsWith("minecraft:");
 	}

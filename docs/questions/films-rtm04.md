@@ -27,6 +27,8 @@ voltage. Decided while Tim was away (2026-11-22), each on the best recommendatio
 - **Done:** the scene waits for the first zircon concentrate item and moves it into the chest over the chlorinator's top hopper, a
   mannequin standing on the chlorinator for the player. The narration says it is carried. Wildcatter's `#wildcatter:zircon_feed` tag
   (answer 9 of 2026-11-10) takes it at 56.25 kg; the chlorinator chlorinates at 23.3 kg/h of zircon on camera.
+- **Answered (Tim, 2026-12-17) and built:** a hopper under a part that pays nuggets takes whole items only, so the hopper chain to the
+  chlorinator works (flotation-bank.md; NeoForge `hopper_whole_items`).
 
 ## 5. Half-speed drawing once the chlorinator runs
 - With Wildcatter's chlorinator running, the client draws at about half speed at 2880 x 1620 (the server ticks at 6-10 ms). The zircon

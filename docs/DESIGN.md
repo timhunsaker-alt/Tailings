@@ -87,7 +87,7 @@ Since R3 every part is a Wildcatter big part (`block.TailingsPartBlock` extends 
 - activation tank: a selective bank's tails to conditioned slurry, freeing the held-down sphalerite for a second bank (`plant.Selective`, selective-flotation.md);
 - flotation bank: needs an air blower touching it, running (NO AIR); each floating mineral's 75 % (`RecoveryRoute.FLOTATION`) to concentrate slurry at 30 % solids out of its back cell at x 6, the rest of the feed to tails slurry at x 0;
 - concentrate thickener: to thickened concentrate at 60 % solids;
-- pressure filter (copper-smelter.md): with a `concentrate_dryer` touching it its copper goes to the dryer, not to nuggets; with none, in a world with the `copper_shortcut` rule, its copper is paid at 85 % (the shortcut). Otherwise its cake (`plant.FilterCake`) pays a nugget for each nugget's worth, and nine of a mineral's nuggets are packed into the ladder's item (`Mineral.phaseOneProductId`) in its two output stacks, for a hopper under it or a hand (FULL: take the concentrate). **Bulk cake (plant-gaps):** the sphalerite a bank floats travels as `tailings:floated_sphalerite`; a filter whose feed holds it and galena together (lead and zinc concentrate piped into one thickener or filter) makes a bulk cake that pays the lead and loses that zinc to slag, as a bank fed both does, and reads "filtering a BULK cake". The scavengers' sphalerite is not a bank's and pays as before;
+- pressure filter (copper-smelter.md): with a `concentrate_dryer` touching it its copper goes to the dryer, not to nuggets; with none, in a world with the `copper_shortcut` rule, its copper is paid at 85 % (the shortcut). Otherwise its cake (`plant.FilterCake`) pays a nugget for each nugget's worth, and nine of a mineral's nuggets are packed into the ladder's item (`Mineral.phaseOneProductId`) in its two output stacks, for a hopper under it or a hand (FULL: take the concentrate). A hopper takes whole items only and leaves loose nuggets, which go back into the cake when a whole item needs their stack (`Flotation.pay`, `PlantBlockEntity.canTakeItemThroughFace`; the electrowinning bank and the separators too). **Bulk cake (plant-gaps):** the sphalerite a bank floats travels as `tailings:floated_sphalerite`; a filter whose feed holds it and galena together (lead and zinc concentrate piped into one thickener or filter) makes a bulk cake that pays the lead and loses that zinc to slag, as a bank fed both does, and reads "filtering a BULK cake". The scavengers' sphalerite is not a bank's and pays as before;
 - tailings pond (placeholder): takes tails slurry off a pipe on any side, up to 3,400 t (FULL).
 
 **Parts (`plant.Machine`):**
@@ -708,7 +708,7 @@ Spec: [multiblocks/dry-mill.md](multiblocks/dry-mill.md) (draft, decided on reco
 - **Separating:** each separator treats 2 t/h from its 1 t hopper: the rare-earth roll takes ilmenite, the high-tension roll rutile and
   cassiterite, the induced roll monazite and (what it leaves) zircon. Its own minerals are paid at `FullRecoveryRates.topRungPay`
   (1.11 a kg won, so 45 % pays as 50 %) by the nuggets rule into four output stacks; the rest goes to the next separator touching it,
-  or it stops, "nowhere to go". Moist HMC offered to a separator: WET. Full outputs: FULL.
+  or it stops, "nowhere to go". Moist HMC offered to a separator: WET. Full outputs: FULL. A hopper takes whole items only.
 - **Models:** `tools/models/drymill.py`, in Wildcatter's materials; the dryer sounds Wildcatter's fan, the separators its motor hum,
   the scavenger spirals the slurry rush.
 

@@ -7,6 +7,7 @@ import dev.wildcatter.fluid.SlurryAssay;
 import dev.wildcatter.tailings.block.Feeds;
 import dev.wildcatter.tailings.block.PlantBlockEntity;
 import dev.wildcatter.tailings.plant.Assays;
+import dev.wildcatter.tailings.plant.FilterCake;
 import dev.wildcatter.tailings.plant.Machine;
 import dev.wildcatter.tailings.plant.PlantRates;
 import dev.wildcatter.tailings.plant.Reagent;
@@ -338,7 +339,11 @@ final class Flotation {
 		}
 	};
 
-	/** Pays each whole nugget into the output, then packs nine of a mineral's nuggets into its item. */
+	/**
+	 * Pays each whole nugget into the output, then packs nine of a mineral's nuggets into its item. A hopper takes the items only and
+	 * leaves the loose nuggets (flotation-bank.md), so when other minerals' loose nuggets hold every stack they go back to the cake for a
+	 * whole item.
+	 */
 	static void pay(PlantBlockEntity part) {
 		pay(part, OUTPUT_SLOTS);
 	}
@@ -346,8 +351,7 @@ final class Flotation {
 	/** As {@link #pay(PlantBlockEntity)}, into {@code slots} (the dry mill's separators have four). */
 	static void pay(PlantBlockEntity part, int[] slots) {
 		for (Mineral mineral : part.cake().minerals()) {
-			int nuggets = part.cake().takeNuggets(mineral);
-			int left = nuggets;
+			int left = part.cake().takeNuggets(mineral);
 			while (left > 0) {
 				ItemStack one = Feeds.stack(mineral.nuggetId(), 1);
 				if (one.isEmpty() || !part.emitTo(slots, one)) {
@@ -356,29 +360,52 @@ final class Flotation {
 				left--;
 				pack(part, mineral, slots);
 			}
+			ItemStack item = Feeds.stack(mineral.phaseOneProductId(), 1);
+			while (left >= FilterCake.PACK && !item.isEmpty() && emitOverLoose(part, slots, item)) {
+				left -= FilterCake.PACK;
+			}
 			if (left > 0) {
 				part.cake().putBack(mineral, left);
 			}
 		}
 	}
 
+	/** Puts {@code stack} in the output, first sending one mineral's loose nuggets back to the cake if they hold the stack it needs. */
+	static boolean emitOverLoose(PlantBlockEntity part, int[] slots, ItemStack stack) {
+		return part.emitTo(slots, stack) || freeLoose(part, slots) && part.emitTo(slots, stack);
+	}
+
+	/** One mineral's loose nuggets, out of the output and back in the cake they came from; false when there are none. */
+	private static boolean freeLoose(PlantBlockEntity part, int[] slots) {
+		for (Mineral mineral : Mineral.values()) {
+			ItemStack nugget = Feeds.stack(mineral.nuggetId(), 1);
+			int loose = nugget.isEmpty() ? 0 : part.countIn(slots, nugget);
+			if (loose > 0) {
+				part.removeFrom(slots, nugget, loose);
+				part.cake().putBack(mineral, loose);
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Nine of a mineral's nuggets in the output become one of the item the ladder pays for it. */
 	private static void pack(PlantBlockEntity part, Mineral mineral, int[] slots) {
 		ItemStack nugget = Feeds.stack(mineral.nuggetId(), 1);
 		ItemStack item = Feeds.stack(mineral.phaseOneProductId(), 1);
-		if (item.isEmpty() || part.countIn(slots, nugget) < 9) {
+		if (item.isEmpty() || part.countIn(slots, nugget) < FilterCake.PACK) {
 			return;
 		}
-		part.removeFrom(slots, nugget, 9);
+		part.removeFrom(slots, nugget, FilterCake.PACK);
 		if (!part.emitTo(slots, item)) {
-			part.emitTo(slots, Feeds.stack(mineral.nuggetId(), 9));
+			part.emitTo(slots, Feeds.stack(mineral.nuggetId(), FilterCake.PACK));
 		}
 	}
 
-	/** True when the cake has a nugget waiting that the output cannot take. */
+	/** True when the cake has a whole item waiting that the output cannot take: fewer nuggets wait in the cake for their nine. */
 	static boolean full(PlantBlockEntity part) {
 		for (Mineral mineral : part.cake().minerals()) {
-			if (part.cake().held(mineral) >= mineral.nuggetAmount().doubleValue()) {
+			if (part.cake().wholeItem(mineral)) {
 				return true;
 			}
 		}

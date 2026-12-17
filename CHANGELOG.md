@@ -20,6 +20,15 @@ It requires Wildcatter 0.11.0.
   took about a hundred. Rhenium you already have stays in your chests as it is.
 - By-products still pay at ten times their real share, which is a choice for play.
 
+### Hoppers under the plant
+
+- **Changed:** a hopper under the pressure filter, the electrowinning bank or the dry mill's separators now takes whole items only: ingots
+  and concentrates. Loose nuggets stay in the machine until nine of them have packed into one. Before, the hopper carried the nuggets off
+  one by one, so nothing ever packed.
+- A hopper line from the induced-roll magnet to Wildcatter's chlorinator now works, because zircon arrives as concentrate.
+- Take nuggets out by hand as before: right-click the machine with an empty hand.
+- **Changed:** these machines read FULL only when a whole item has nowhere to go. A few loose nuggets no longer stop them.
+
 ## [0.3.1] - 2026-12-10
 
 It requires Wildcatter 0.10.2.

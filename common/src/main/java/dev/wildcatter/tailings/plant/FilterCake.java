@@ -13,6 +13,9 @@ public final class FilterCake {
 	/** Rounding slack, so a block's worth that went through many blends still pays its last nugget. */
 	private static final double SLACK = 1e-6;
 
+	/** Nuggets in one of the items the ladder pays. */
+	public static final int PACK = 9;
+
 	private final Map<Mineral, Double> held = new EnumMap<>(Mineral.class);
 
 	public double held(Mineral mineral) {
@@ -43,6 +46,11 @@ public final class FilterCake {
 			}
 		}
 		return count;
+	}
+
+	/** True when a whole item's worth of {@code mineral}, nine nuggets, waits in the cake. */
+	public boolean wholeItem(Mineral mineral) {
+		return held(mineral) / mineral.nuggetAmount().doubleValue() + SLACK >= PACK;
 	}
 
 	/** Gives back nuggets that did not fit in the filter's output. */

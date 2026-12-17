@@ -25,10 +25,11 @@ import net.minecraft.world.item.ItemStack;
  * Server scenes for the dry mill (docs/multiblocks/dry-mill.md, L6; decisions in docs/questions/l6-dry-mill.md): a bag of HMC split
  * four ways by the real properties; the whole ladder from fines through spirals, scavenger spirals, filter, dryer and separators to
  * 4x, with nothing left for the leach; a separator refusing wet HMC; a filter with no dryer bagging the scavengers' share; a dryer
- * with no gas.
+ * with no gas; hoppers that take whole items only, under a separator and under a filter of four minerals.
  */
 final class DryMillGameTests {
-	static final String[] SCENES = {"dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_wet", "dry_mill_no_dryer", "dry_mill_no_gas", "dry_mill_parts"};
+	static final String[] SCENES = {"dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_wet", "dry_mill_no_dryer", "dry_mill_no_gas", "dry_mill_parts",
+			"hopper_whole_items", "hopper_four_minerals"};
 	static final Set<String> LONG = Set.of("dry_mill_split", "dry_mill_ladder", "dry_mill_all_hmc", "dry_mill_no_dryer");
 	/** The separators' four output stacks. */
 	private static final int[] FOUR = dev.wildcatter.tailings.block.stage.DryMillStages.OUTPUT_SLOTS;
@@ -44,6 +45,8 @@ final class DryMillGameTests {
 		out.accept("dry_mill_no_dryer", DryMillGameTests::noDryer);
 		out.accept("dry_mill_no_gas", DryMillGameTests::noGas);
 		out.accept("dry_mill_parts", DryMillGameTests::parts);
+		out.accept("hopper_whole_items", DryMillGameTests::hopperWholeItems);
+		out.accept("hopper_four_minerals", DryMillGameTests::hopperFourMinerals);
 	}
 
 	private static int nuggets(PlantBlockEntity part, int[] slots, Mineral mineral) {
@@ -202,6 +205,84 @@ final class DryMillGameTests {
 			helper.assertTrue(p[0].status().startsWith("NO GAS"), Component.literal("it should read NO GAS, got " + p[0].status()));
 			helper.assertTrue(p[1].hmc().isEmpty(), Component.literal("and pass nothing on"));
 		});
+	}
+
+	private static net.minecraft.world.Container hopper(GameTestHelper helper, BlockPos at) {
+		helper.setBlock(at, net.minecraft.world.level.block.Blocks.HOPPER);
+		return helper.getBlockEntity(at, net.minecraft.world.level.block.entity.HopperBlockEntity.class);
+	}
+
+	/** Every item a hopper holds, as {@code count id}. */
+	private static String held(net.minecraft.world.Container hopper) {
+		StringBuilder out = new StringBuilder();
+		for (int slot = 0; slot < hopper.getContainerSize(); slot++) {
+			if (!hopper.getItem(slot).isEmpty()) {
+				out.append(hopper.getItem(slot)).append("; ");
+			}
+		}
+		return out.toString();
+	}
+
+	private static int count(net.minecraft.world.Container hopper, String id) {
+		return hopper.countItem(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
+	}
+
+	/**
+	 * hopper_whole_items (flotation-bank.md, dry-mill.md; Tim, 2026-12-17): 70 kg of zircon pays 12 nuggets at the induced roll. The
+	 * hopper under it gets one zircon concentrate, which Wildcatter's chlorinator takes, and no nugget; three stay for a hand.
+	 */
+	private static void hopperWholeItems(GameTestHelper helper) {
+		PlantBlockEntity irm = TailingsGameTests.plant(helper, Machine.IRM_SEPARATOR, new BlockPos(0, 5, 0));
+		irm.forceRunning();
+		irm.fastCycle(100);
+		irm.hmc().add(Mineral.ZIRCON, 70);
+		var hopper = hopper(helper, new BlockPos(0, 4, 0));
+		boolean[] early = {false};
+		helper.onEachTick(() -> early[0] |= count(hopper, Mineral.ZIRCON.nuggetId()) > 0);
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(irm.hmc().isEmpty() && count(hopper, Mineral.ZIRCON.phaseOneProductId()) == 1,
+						Component.literal("the hopper should get one zircon concentrate: " + held(hopper) + all(irm))))
+				.thenIdle(40)   // five hopper moves more
+				.thenExecute(() -> {
+					helper.assertTrue(!early[0] && count(hopper, Mineral.ZIRCON.nuggetId()) == 0, Component.literal("and never a nugget: " + held(hopper)));
+					helper.assertTrue(dev.wildcatter.block.ZirconFeed.is(hopper.getItem(0)), Component.literal("what it holds is chlorinator feed: " + held(hopper)));
+					helper.assertTrue(irm.countIn(FOUR, Feeds.stack(Mineral.ZIRCON.nuggetId(), 1)) == 3, Component.literal("three nuggets stay in the separator" + all(irm)));
+				})
+				.thenSucceed();
+	}
+
+	/**
+	 * hopper_four_minerals: the loose nuggets a hopper leaves do not jam a filter. Four minerals of 22 nuggets each, two output stacks:
+	 * over a hopper every mineral's two whole items go out and its four nuggets stay, in the output or in the cake; with no hopper two
+	 * minerals' items hold both stacks and the filter reads FULL.
+	 */
+	private static void hopperFourMinerals(GameTestHelper helper) {
+		int[] two = {1, 2};
+		Mineral[] four = {Mineral.GALENA, Mineral.SPHALERITE, Mineral.PENTLANDITE, Mineral.ZIRCON};
+		PlantBlockEntity over = TailingsGameTests.plant(helper, Machine.FILTER, new BlockPos(0, 5, 0));
+		PlantBlockEntity alone = TailingsGameTests.plant(helper, Machine.FILTER, new BlockPos(12, 5, 0));
+		var hopper = hopper(helper, new BlockPos(0, 4, 0));
+		for (Mineral mineral : four) {
+			over.cake().add(mineral, 22 * mineral.nuggetAmount().doubleValue());
+			alone.cake().add(mineral, 22 * mineral.nuggetAmount().doubleValue());
+		}
+		helper.startSequence()
+				.thenWaitUntil(() -> {
+					for (Mineral mineral : four) {
+						helper.assertTrue(count(hopper, mineral.phaseOneProductId()) == 2, Component.literal("two whole items of " + mineral + ": " + held(hopper) + all(over)));
+					}
+				})
+				.thenIdle(40)
+				.thenExecute(() -> {
+					for (Mineral mineral : four) {
+						helper.assertTrue(count(hopper, mineral.nuggetId()) == 0 && count(hopper, mineral.phaseOneProductId()) == 2, Component.literal("and no nugget of " + mineral + ": " + held(hopper)));
+						double left = over.countIn(two, Feeds.stack(mineral.nuggetId(), 1)) + over.cake().held(mineral) / mineral.nuggetAmount().doubleValue();
+						helper.assertTrue(Math.abs(left - 4) < 1e-6, Component.literal("four nuggets' worth of " + mineral + " stay, got " + left + all(over)));
+					}
+					helper.assertTrue(over.status().startsWith("NO FEED"), Component.literal("it is not full, it waits for feed: " + over.status()));
+					helper.assertTrue(alone.status().startsWith("FULL"), Component.literal("with no hopper two minerals' items fill it: " + alone.status()));
+				})
+				.thenSucceed();
 	}
 
 	/** dry_mill_parts: each part fills its spec's cells and has a motor on the world's industrial tier. */

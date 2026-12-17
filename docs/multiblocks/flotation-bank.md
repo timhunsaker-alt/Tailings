@@ -160,6 +160,15 @@ Decided with Tim on 2026-11-05 (R4): the final tails go to a `tailings_pond_plac
 - **The concentrate** is the recovered mineral at 30 % solids *(proposed)*; the gangue that real concentrate carries is left out.
 - **The filter** pays a nugget for each nugget's worth of a mineral and packs each nine of a mineral's nuggets into the item the
   ladder pays (a copper ingot, a lead ingot, ...), so an ore block still pays exactly 3.
+- **Hoppers take whole items only (Tim, 2026-12-17).** A hopper under any part that pays by the nuggets rule (the filter, the
+  electrowinning bank, the dry mill's separators) takes the ingots and concentrates and leaves the loose nuggets: they stay until nine
+  have packed. Before, a hopper carried each nugget off before it could pack, so no whole item was ever made under one, and a chain
+  into a machine that takes the item (Wildcatter's chlorinator and its zircon) jammed. A hand still takes everything, nuggets too.
+  - **No jam:** when loose nuggets of other minerals hold every output stack, one mineral's go back into the cake to let a whole item
+    out. FULL means a whole item waits with nowhere to go, not a nugget.
+  - The hand mill (the stamp mill, the hand screen, the shaking table and the magnetic separator) never packs nuggets, so a hopper
+    there takes them as before.
+  - NeoForge `hopper_whole_items`, `hopper_four_minerals`; unit test `FilterCakeTest`.
 
 ## Game test
 `flotationBank` (Fabric client game test):
