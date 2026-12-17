@@ -85,7 +85,8 @@ All motors at the world's standard industrial low voltage.
   Tailings' `zircon_concentrate` as zircon by kg (a Wildcatter compat entry), so a Tailings player skips Wildcatter's small
   `mineral_separator` *(Decision L6-3)*.
 - **By hopper (2026-12-17):** a hopper under the induced roll takes whole `zircon_concentrate` only, never nuggets, so it can run
-  straight to the chlorinator's hopper (flotation-bank.md, "Hoppers take whole items only").
+  straight to the chlorinator's hopper (flotation-bank.md, "Hoppers take whole items only"). The same magnet makes `monazite_concentrate`,
+  which the hopper takes too and the chlorinator refuses, so the line stops once its hoppers are full of monazite. Take it out now and then.
 
 ## Left out (to ROADMAP)
 - Electrostatic plate separators, attritioning and acid washing of the HMC.
