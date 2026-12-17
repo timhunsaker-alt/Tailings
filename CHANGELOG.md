@@ -25,7 +25,9 @@ It requires Wildcatter 0.11.1.
 - **Changed:** a hopper under the pressure filter, the electrowinning bank or the dry mill's separators now takes whole items only: ingots
   and concentrates. Loose nuggets stay in the machine until nine of them have packed into one. Before, the hopper carried the nuggets off
   one by one, so nothing ever packed.
-- A hopper line from the induced-roll magnet to Wildcatter's chlorinator now works, because zircon arrives as concentrate.
+- A hopper line from the induced-roll magnet to Wildcatter's chlorinator can now carry zircon, because it arrives as concentrate. The
+  magnet also makes monazite concentrate, which the chlorinator refuses. That collects in the hoppers, so take it out now and then: once
+  they are full of it, the zircon stops too.
 - Some minerals have no ingot or concentrate to pack into, such as uraninite from a heap leach pad on tuff. A hopper still takes their
   nuggets, and nine craft into the mineral as before.
 - Take nuggets out by hand as before: right-click the machine with an empty hand.
