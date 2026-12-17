@@ -100,8 +100,22 @@ final class PitBigGameTests {
 		UUID fake = UUID.randomUUID();
 		helper.assertTrue(house.couple(2, fake, "Test Load", PitPower.CABLE_M) == null, Component.literal("a cable on outlet 3"));
 		double peak = 1_000_000;
+		double pickup = PitPower.tripAmps(peak, Voltage.MEDIUM.lineToLine());
 		double[] overload = {0};
-		helper.onEachTick(() -> house.report(2, fake, overload[0] * peak, peak, PitPower.CABLE_M, 50));
+		// The relay measures only when the circuit is solved, every few ticks and later in a busy world, and counts the whole time since
+		// the solve before. So the trip is timed from the last solve that measured the load under its pickup, not from the tick the load
+		// went up (17 to 20 ticks at an idle solver). The load creeps by a ten-millionth a tick, so each solve shows as a new current.
+		double[] measured = {0};
+		long[] lastUnder = {0};
+		helper.onEachTick(() -> {
+			if (house.state(2) == PitSwitchHouseBlockEntity.State.CLOSED && house.amps(2) != measured[0]) {
+				measured[0] = house.amps(2);
+				if (measured[0] <= pickup) {
+					lastUnder[0] = helper.getTick();
+				}
+			}
+			house.report(2, fake, overload[0] * peak * (1 + 1e-7 * helper.getTick()), peak, PitPower.CABLE_M, 50);
+		});
 		long[] overFrom = {0};
 		helper.startSequence()
 				.thenIdle(5)
@@ -134,15 +148,13 @@ final class PitBigGameTests {
 					overload[0] = 1.3;
 					overFrom[0] = helper.getTick();
 				})
-				.thenIdle(12)
-				.thenExecute(() -> helper.assertTrue(house.state(2) == PitSwitchHouseBlockEntity.State.CLOSED,
-						Component.literal("0.6 s over its pickup is not yet a trip: " + house.inspect().getString())))
 				.thenWaitUntil(() -> helper.assertTrue(house.state(2) == PitSwitchHouseBlockEntity.State.TRIPPED,
 						Component.literal("at 1.3 x its peak it trips: " + house.inspect().getString())))
 				.thenExecute(() -> {
-					long took = helper.getTick() - overFrom[0];
-					System.out.println("[tailings-test] pit_switch_house: tripped " + took + " ticks after the overload");
-					helper.assertTrue(took >= 18 && took <= 40, Component.literal("in about 1 s: " + took + " ticks"));
+					long took = helper.getTick() - overFrom[0], over = helper.getTick() - lastUnder[0];
+					System.out.println("[tailings-test] pit_switch_house: tripped " + took + " ticks after the overload, " + over + " after the last solve under its pickup");
+					helper.assertTrue(lastUnder[0] > 0 && over >= PitPower.TRIP_SECONDS * 20, Component.literal("no sooner than 1 s over its pickup as the relay measures it: " + over + " ticks"));
+					helper.assertTrue(took <= 40, Component.literal("in about 1 s: " + took + " ticks"));
 					helper.assertTrue(house.state(0) == PitSwitchHouseBlockEntity.State.CLOSED, Component.literal("the drill's outlet stays closed"));
 					helper.assertTrue(house.close(2) != null, Component.literal("a tripped outlet stays open until it is reset"));
 				})

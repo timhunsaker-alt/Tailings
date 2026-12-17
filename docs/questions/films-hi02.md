@@ -136,6 +136,9 @@ not this change: `pit_switch_house` (tripped 17 ticks after its overload, agains
 first, `pit_dozer_cut` ("it should cut 20 m", stopped at the crest on tick 1602) in the second; on the same code it then failed
 once and passed three times alone. Neither touches the shovel's cut or the renderer. `pit_rope_shovel` passes (362.5 t in four
 passes, 3,500 kW peak). Worth a look (needs Tim): `pit_dozer_cut` is not deterministic.
+**Both steadied:** `pit_dozer_cut` on 2026-11-23 (films-hi04.md). `pit_switch_house` on 2026-12-17: its relay measures only when the
+circuit is solved, every 4 ticks and later in a busy world, and counts the whole time since the solve before, so a 1 s trip falls 17 to
+20 ticks after a load goes up. The scene now times it from the last solve that measured the load under its pickup (20 ticks or more).
 
 ## Second cleanup (2026-11-23, branch `fix2-hi02-03`)
 Branch `fix2-hi02-03` (off main 105dee5e). Tim: "Let's keep fixing weak spots as we find them." Episode 2 re-filmed whole (one run) and
