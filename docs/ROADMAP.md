@@ -665,7 +665,7 @@ decided there 2026-12-02). Neither mod depends on the other, and nothing here is
   before an end it is some 15 m to one side and backs in at an angle. A truck whose tail passes the end within 4 m of the line now
   stops there (before, it circled behind the end for ever); it may tip up to a few metres past a DUMP POINT stake.
 
-- **The old `dewatering_pump` is a legacy block (R6c):** no recipe, out of the creative tab, doing nothing. It was to go in the release after 0.1.0 (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8); it is still in 0.3.1, and its removal is not scheduled yet.
+- **The old `dewatering_pump` is a legacy block (R6c):** no recipe, out of the creative tab, doing nothing. It was to go in the release after 0.1.0 (Tim, 2026-11-19, C26; docs/questions/tbm-gaps.md 8); it is still in 0.3.1. Its removal is planned for the next backlog wave, once Tim confirms it.
 - **The running machine collides as one box (R6b),** not the parts' exact shapes, and it does not turn on the grade: the box is its outline, raised at the rear when pitched. Left with a plan (docs/questions/tbm-gaps.md 7): the game collides an entity by one box, and the bore is the machine's own 8 x 8 section, so it differs from the parts only beside the main beam and in the corners on the grade.
 - **The loading point reaches a train's length behind the conveyor (TBM gaps),** 29 rows, so every car loads; nothing is drawn over it (a real back-up is longer than the train, or has a shuttle belt).
 - **The reel gantry's transformer is built at the cable junction (TBM gaps),** a real part of the circuit, but at the cable's fixed end: the trailing cable's own impedance is not modelled.
