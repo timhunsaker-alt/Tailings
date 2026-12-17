@@ -278,6 +278,10 @@ Wildcatter's PLCs (its `docs/multiblocks/plc.md`) reach Tailings by its multi-co
 HAND / OFF / AUTO selector (a click with Wildcatter's Selector Key): HAND works as it always has, OFF holds it, and AUTO does what the
 PLC says while the PLC keeps saying it. A command not refreshed for Wildcatter's stale time counts as off, so a cut cable holds the
 device. A PLC never overrides protection: a stalled motor, a tripped breaker and a full bin are what they were.
+While the Selector Key is held, each selector within 16 blocks is labelled HAND, OFF or AUTO over its device, as Wildcatter's are
+(`ControlDevice.hoaPositions`, `HoaView`; NeoForge `hoa_labels`): the block signal, the mine switch, the TBM's cable junction, a plant
+part with a point to command, the haul dispatch office and the pit switch house. A plain rail and a part with no motor have none, and
+the key says so.
 - **A plant part with a motor** (`PlantBlockEntity`): RUN in; RUNNING, STALLED and AUTO out; AMPS (4-20 mA over 150 % of full load)
   and FILL (4-20 mA over a belt's hold) as analog inputs. A conveyor drive's FILL is a belt scale. **The ore sorter** adds SHUT NORTH,
   EAST, SOUTH and WEST GATE: a shut gate sends that side's rock to waste. Parts with no motor have no signals; the belts themselves

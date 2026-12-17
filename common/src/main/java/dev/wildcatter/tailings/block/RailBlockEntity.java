@@ -70,6 +70,12 @@ public class RailBlockEntity extends BlockEntity implements CircuitPart, dev.wil
 		return remote.hand();
 	}
 
+	/** The control key's label over a switch; a plain rail has no selector (docs/DESIGN.md, PLC signals). */
+	@Override
+	public java.util.Map<BlockPos, String> hoaPositions() {
+		return isSwitch() ? java.util.Map.of(worldPosition, remote.hoa().name()) : java.util.Map.of();
+	}
+
 	@Override
 	public String cycleHoa(BlockPos cell) {
 		setChanged();

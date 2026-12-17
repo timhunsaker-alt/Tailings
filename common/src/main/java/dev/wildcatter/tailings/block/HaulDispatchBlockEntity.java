@@ -354,6 +354,12 @@ public class HaulDispatchBlockEntity extends BlockEntity implements BigPartEntit
 		return route >= 0 && Dispatch.kindOf(point) == Dispatch.LOADS ? loads[route] : 0;
 	}
 
+	/** The control key's label over it (docs/DESIGN.md, PLC signals). */
+	@Override
+	public java.util.Map<BlockPos, String> hoaPositions() {
+		return java.util.Map.of(worldPosition, remote.hoa().name());
+	}
+
 	@Override
 	public String cycleHoa(BlockPos cell) {
 		setChanged();

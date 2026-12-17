@@ -34,6 +34,12 @@ public class SignalBlockEntity extends BlockEntity implements dev.wildcatter.con
 		}
 	}
 
+	/** The control key's label over it (docs/DESIGN.md, PLC signals). */
+	@Override
+	public java.util.Map<BlockPos, String> hoaPositions() {
+		return java.util.Map.of(worldPosition, remote.hoa().name());
+	}
+
 	@Override
 	public String cycleHoa(BlockPos cell) {
 		setChanged();

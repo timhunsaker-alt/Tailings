@@ -1,6 +1,7 @@
 package dev.wildcatter.tailings.neoforge.gametest;
 
 import dev.wildcatter.fluid.Product;
+import dev.wildcatter.tailings.TailingsBlocks;
 import dev.wildcatter.tailings.block.CableJunctionBlockEntity;
 import dev.wildcatter.tailings.block.DrillBlockEntity;
 import dev.wildcatter.tailings.block.PlantBlockEntity;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.block.Blocks;
  * every tick, as its scan sends one.
  */
 final class PlcSignalGameTests {
-	static final String[] SCENES = {"plc_sorter_route", "plc_tbm_course", "plc_slurry", "tbm_cab_course_held", "sorter_any_variant"};
+	static final String[] SCENES = {"plc_sorter_route", "plc_tbm_course", "plc_slurry", "tbm_cab_course_held", "sorter_any_variant", "hoa_labels"};
 	static final Set<String> LONG = Set.of("plc_slurry", "plc_sorter_route");
 	/** The sorter's points: a rock code a side, north to west, past its four gates. */
 	private static final int CODES = 10;
@@ -41,11 +42,51 @@ final class PlcSignalGameTests {
 		out.accept("plc_slurry", PlcSignalGameTests::slurry);
 		out.accept("tbm_cab_course_held", PlcSignalGameTests::cabCourseHeld);
 		out.accept("sorter_any_variant", PlcSignalGameTests::sorterAnyVariant);
+		out.accept("hoa_labels", PlcSignalGameTests::hoaLabels);
 	}
 
 	private static void auto(dev.wildcatter.control.ControlDevice device, BlockPos cell) {
 		device.cycleHoa(cell);
 		device.cycleHoa(cell);   // HAND, OFF, AUTO
+	}
+
+	/**
+	 * The control key's overlay names the selector of all six devices that have one: a block signal, a mine switch, the TBM's cable
+	 * junction, a plant part with a motor, the haul dispatch office and the pit switch house. It follows the key. A plain rail and a part
+	 * with no motor have no selector, so no label, and the key says so.
+	 */
+	private static void hoaLabels(GameTestHelper helper) {
+		int y = 6;
+		java.util.Map<String, dev.wildcatter.control.ControlDevice> devices = new java.util.LinkedHashMap<>();
+		BlockPos signal = new BlockPos(1, y, 1), turnout = new BlockPos(3, y, 1), rail = new BlockPos(3, y, 3), junction = new BlockPos(5, y, 1);
+		helper.setBlock(signal, TailingsBlocks.BLOCK_SIGNAL.defaultBlockState());
+		helper.setBlock(turnout, TailingsBlocks.MINE_SWITCH.defaultBlockState());
+		helper.setBlock(rail, TailingsBlocks.MINE_RAIL.defaultBlockState());
+		helper.setBlock(junction, TailingsBlocks.CABLE_JUNCTION.defaultBlockState());
+		devices.put("block signal", helper.getBlockEntity(signal, dev.wildcatter.tailings.block.SignalBlockEntity.class));
+		devices.put("mine switch", helper.getBlockEntity(turnout, dev.wildcatter.tailings.block.RailBlockEntity.class));
+		devices.put("cable junction", helper.getBlockEntity(junction, CableJunctionBlockEntity.class));
+		devices.put("conveyor drive", TailingsGameTests.plant(helper, Machine.CONVEYOR_DRIVE, new BlockPos(7, y, 1)));
+		devices.put("dispatch office", TailingsGameTests.part(helper, TailingsBlocks.HAUL_DISPATCH, new BlockPos(1, y, 7), dev.wildcatter.tailings.block.HaulDispatchBlockEntity.class));
+		devices.put("switch house", TailingsGameTests.part(helper, TailingsBlocks.PIT_SWITCH_HOUSE, new BlockPos(8, y, 7), dev.wildcatter.tailings.block.PitSwitchHouseBlockEntity.class));
+		var plain = helper.getBlockEntity(rail, dev.wildcatter.tailings.block.RailBlockEntity.class);
+		PlantBlockEntity grizzly = TailingsGameTests.plant(helper, Machine.GRIZZLY, new BlockPos(11, y, 1));
+		for (String reads : new String[] {"HAND", "OFF", "AUTO", "HAND"}) {
+			devices.forEach((name, device) -> {
+				BlockPos at = ((net.minecraft.world.level.block.entity.BlockEntity) device).getBlockPos();
+				helper.assertTrue(device.hoaPositions().equals(java.util.Map.of(at, reads)), Component.literal("the " + name + " should read " + reads + " at " + at + ", got " + device.hoaPositions()));
+			});
+			var labels = dev.wildcatter.control.HoaView.collect(helper.getLevel(), helper.absolutePos(new BlockPos(6, y, 5))).getListOrEmpty("hoaView");
+			int same = 0;
+			for (int i = 0; i < labels.size(); i++) {
+				same += labels.getCompoundOrEmpty(i).getStringOr("h", "").equals(reads) ? 1 : 0;
+			}
+			helper.assertTrue(labels.size() == devices.size() && same == devices.size(), Component.literal("the key should show six labels, all " + reads + ", got " + labels));
+			devices.values().forEach(device -> device.cycleHoa(((net.minecraft.world.level.block.entity.BlockEntity) device).getBlockPos()));
+		}
+		helper.assertTrue(plain.hoaPositions().isEmpty() && plain.cycleHoa(helper.absolutePos(rail)) == null, Component.literal("a plain rail has no selector"));
+		helper.assertTrue(grizzly.hoaPositions().isEmpty() && grizzly.cycleHoa(grizzly.getBlockPos()) == null, Component.literal("a part with no motor has no selector"));
+		helper.succeed();
 	}
 
 	/**

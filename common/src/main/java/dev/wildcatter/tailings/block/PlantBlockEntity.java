@@ -460,8 +460,22 @@ public class PlantBlockEntity extends BlockEntity implements CircuitPart, dev.wi
 	/** The paste pump's FLOW spans 0-40 m3/h and its PRESSURE 0-10 MPa (paste-backfill.md, L5). */
 	public static final double PASTE_FLOW_HIGH = 40, PASTE_PRESSURE_HIGH = 10_000_000;
 
+	/** It has a selector when there is something a PLC may command: a part with no motor has none, like its signals. */
+	private boolean hasSelector() {
+		return points().stream().anyMatch(Point::output);
+	}
+
+	/** The control key's label over it (docs/DESIGN.md, PLC signals). */
+	@Override
+	public java.util.Map<BlockPos, String> hoaPositions() {
+		return hasSelector() ? java.util.Map.of(worldPosition, remote.hoa().name()) : java.util.Map.of();
+	}
+
 	@Override
 	public String cycleHoa(BlockPos cell) {
+		if (!hasSelector()) {
+			return null;
+		}
 		setChanged();
 		return remote.cycle();
 	}

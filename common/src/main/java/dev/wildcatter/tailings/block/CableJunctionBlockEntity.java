@@ -126,6 +126,12 @@ public class CableJunctionBlockEntity extends BlockEntity implements CircuitPart
 		}
 	}
 
+	/** The control key's label over it (docs/DESIGN.md, PLC signals). */
+	@Override
+	public java.util.Map<BlockPos, String> hoaPositions() {
+		return java.util.Map.of(worldPosition, remote.hoa().name());
+	}
+
 	@Override
 	public String cycleHoa(BlockPos cell) {
 		setChanged();

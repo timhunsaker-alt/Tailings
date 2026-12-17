@@ -29,6 +29,13 @@ It requires Wildcatter 0.11.0.
 - Take nuggets out by hand as before: right-click the machine with an empty hand.
 - **Changed:** these machines read FULL only when a whole item has nowhere to go. A few loose nuggets no longer stop them.
 
+### Control labels
+
+- Hold Wildcatter's Selector Key and Tailings' machines now show a HAND, OFF or AUTO label too, as Wildcatter's own do, within 16 blocks:
+  plant machines with a motor, mine switches, block signals, the tunnel boring machine's cable junction, the haul dispatch office and the
+  pit switch house.
+- The key no longer steps a selector on plant machines that have no motor. It had no effect there.
+
 ## [0.3.1] - 2026-12-10
 
 It requires Wildcatter 0.10.2.
