@@ -18,7 +18,7 @@ It requires Wildcatter 0.11.0.
   from Sudbury, Canada. It used to assume 3 %. One pentlandite concentrate gives five or six cobalt, where it gave thirteen.
 - **Changed:** a rhenium item now stands for 1 kg, where it stood for 10 kg. You get one from about ten molybdenite concentrates, where it
   took about a hundred. Rhenium you already have stays in your chests as it is.
-- By-products still pay at ten times their real share, which is a choice for play.
+- By-products still pay at ten times their real share, which is a choice for play; the rare earths pay their real share.
 
 ### Hoppers under the plant
 
