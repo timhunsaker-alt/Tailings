@@ -249,6 +249,9 @@ best recommendation while Tim was away. Nothing here is final until he has been 
 - **Why:** a machine that lifts and moves has no fixed block to land a control cable on; the switch house is the fixed point, but
   giving each outlet a machine's points needs a second device on the house, which is its own piece of work.
 - **Alternatives:** points on the crawlers only while it stands as parts (they would vanish when it runs, which is when they matter).
+- **Built 2026-12-17** (backlog, approved by Tim) on its switch house outlet, as the dragline's (p6-dragline.md 18). Chosen while
+  building: RUNNING stays on until the pass in hand is done; DONE never comes on (it has no job to finish); somebody in its cab keeps
+  it, with HAND on; a PLC that goes quiet leaves it as it was. Scene `rope_shovel_plc`.
 
 ### 33. Recipes and items
 - **Chosen:** each part has a placeholder recipe from Wildcatter's steel (the house takes Wildcatter's medium-voltage drive cells and

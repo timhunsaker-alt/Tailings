@@ -187,6 +187,17 @@ public abstract class PitShovelEntity extends PitVehicleEntity {
 		status = "working by itself";
 	}
 
+	/** The stake it works at by itself, or null when it does not. */
+	protected @Nullable BlockPos autoStake() {
+		return autoStake;
+	}
+
+	/** Sets it working by itself at {@code stake}, or with null stops it once its pass in hand is done; {@code why} is its status. */
+	protected void workAt(@Nullable BlockPos stake, String why) {
+		autoStake = stake == null ? null : stake.immutable();
+		status = why;
+	}
+
 	@Override
 	protected void onSurveyBook(ServerLevel level, Player player, net.minecraft.world.item.ItemStack book) {
 		String why = setAuto(level, dev.wildcatter.tailings.item.SurveyBookItem.route(book));
@@ -534,7 +545,6 @@ public abstract class PitShovelEntity extends PitVehicleEntity {
 			passes++;
 			passesThisTruck++;
 			tonnesKg += moved;
-			afterPass(moved);
 		}
 		say(driver, String.format(Locale.ROOT, "LOADING: pass %d, %.1f t; the truck holds %s", passesThisTruck, moved / 1000.0, truck.load().tonnes()));
 		level.playSound(null, truck.getX(), truck.getY(), truck.getZ(), dev.wildcatter.tailings.TailingsSounds.MUCK_TIP, net.minecraft.sounds.SoundSource.BLOCKS, 3F, 0.9F);
@@ -544,10 +554,6 @@ public abstract class PitShovelEntity extends PitVehicleEntity {
 			loading = null;
 			say(driver, String.format(Locale.ROOT, "truck loaded in %d passes: %s", passesThisTruck, truck.load().tonnes()));
 		}
-	}
-
-	/** A pass has gone into a truck (the rope shovel counts its PASSES for its PLC). */
-	protected void afterPass(long kg) {
 	}
 
 	// ---- saving ------------------------------------------------------------------------------------------------------------------

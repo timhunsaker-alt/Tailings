@@ -29,6 +29,13 @@ It requires Wildcatter 0.11.0.
 - Take nuggets out by hand as before: right-click the machine with an empty hand.
 - **Changed:** these machines read FULL only when a whole item has nowhere to go. A few loose nuggets no longer stop them.
 
+### The electric rope shovel
+
+- **New:** a PLC can run the rope shovel, through the pit switch house outlet its cable is on. With the house in AUTO, MACHINE RUN sets it
+  loading trucks by itself. When RUN goes off it finishes the pass it is on and stops, and it carries on from there when RUN comes back.
+- It answers MACHINE RUNNING, a pulse on MACHINE CYCLES for each pass into a truck, MACHINE POWER, and MACHINE HAND while a player is in
+  its cab. A player in the cab always keeps control.
+
 ### Control labels
 
 - Hold Wildcatter's Selector Key and Tailings' machines now show a HAND, OFF or AUTO label too, as Wildcatter's own do, within 16 blocks:

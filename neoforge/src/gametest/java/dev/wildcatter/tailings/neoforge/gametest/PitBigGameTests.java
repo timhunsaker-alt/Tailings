@@ -41,12 +41,12 @@ import net.minecraft.world.item.ItemStack;
  */
 final class PitBigGameTests {
 	static final String[] SCENES = {"pit_switch_house", "pit_cable_end", "pit_ultra_haul", "pit_ultra_loader", "pit_hyd_shovel", "pit_hyd_electric",
-			"pit_rope_shovel_built", "pit_rope_shovel", "pit_low_voltage", "pit_switch_house_fed", "pit_shovel_edge"};
+			"pit_rope_shovel_built", "pit_rope_shovel", "pit_low_voltage", "pit_switch_house_fed", "pit_shovel_edge", "rope_shovel_plc"};
 	static final Map<String, Integer> TICKS = Map.ofEntries(Map.entry("pit_low_voltage", 1200), Map.entry("pit_shovel_edge", 1200), Map.entry("pit_switch_house_fed", 1200), Map.entry("pit_switch_house", 1200), Map.entry("pit_cable_end", 1600),
 			Map.entry("pit_ultra_haul", 7200), Map.entry("pit_ultra_loader", 400), Map.entry("pit_hyd_shovel", 2400), Map.entry("pit_hyd_electric", 1200),
-			Map.entry("pit_rope_shovel_built", 400), Map.entry("pit_rope_shovel", 3000));
+			Map.entry("pit_rope_shovel_built", 400), Map.entry("pit_rope_shovel", 3000), Map.entry("rope_shovel_plc", 3000));
 	static final Map<String, Integer> PADDING = Map.of("pit_switch_house", 60, "pit_cable_end", 60, "pit_ultra_haul", 200, "pit_ultra_loader", 60,
-			"pit_hyd_shovel", 80, "pit_hyd_electric", 60, "pit_rope_shovel_built", 80, "pit_rope_shovel", 120);
+			"pit_hyd_shovel", 80, "pit_hyd_electric", 60, "pit_rope_shovel_built", 80, "pit_rope_shovel", 120, "rope_shovel_plc", 120);
 	private static final Input FORWARD = new Input(true, false, false, false, false, false, false);
 
 	private PitBigGameTests() {
@@ -56,7 +56,7 @@ final class PitBigGameTests {
 		return switch (scene) {
 			case "pit_switch_house", "pit_cable_end", "pit_ultra_loader", "pit_hyd_shovel", "pit_hyd_electric", "pit_low_voltage", "pit_switch_house_fed", "pit_shovel_edge" -> new int[] {-1, 4, -1, 4};
 			case "pit_ultra_haul" -> new int[] {-3, 4, -1, 11};
-			case "pit_rope_shovel_built", "pit_rope_shovel" -> new int[] {-1, 5, -1, 6};
+			case "pit_rope_shovel_built", "pit_rope_shovel", "rope_shovel_plc" -> new int[] {-1, 5, -1, 6};
 			default -> DraglineGameTests.reach(scene);
 		};
 	}
@@ -387,6 +387,94 @@ final class PitBigGameTests {
 		helper.assertTrue(helper.getLevel().getEntitiesOfClass(RopeShovelEntity.class, new net.minecraft.world.phys.AABB(helper.absolutePos(at)).inflate(40)).isEmpty(),
 				Component.literal("it stays as its parts"));
 		helper.succeed();
+	}
+
+	/**
+	 * The rope shovel on its switch house outlet's PLC points, the selector in AUTO: RUN off holds it, RUN on is its AUTO; it answers
+	 * RUNNING, a pulse a pass and its draw; RUN off again lets it finish the pass in hand; RUN on fills the ultra. Set down while it
+	 * runs, it reads RUNNING no more, though its parts still answer the outlet.
+	 */
+	static void ropeShovelPlc(GameTestHelper helper) {
+		floor(helper, 0, 75, 1, 1, 0, 90);
+		RopeShovelBlockEntity crawlers = ropeShovel(helper, new BlockPos(20, 2, 40), null);
+		PitSwitchHouseBlockEntity house = house(helper, new BlockPos(62, 2, 75));
+		ItemStack reel = new ItemStack(TailingsItems.TRAILING_CABLE);
+		TrailingCableItem.pickUp(reel, house);
+		long[] from = TrailingCableItem.from(reel);
+		String why = crawlers.couple(helper.getLevel(), BlockPos.of(from[0]), (int) from[1]);
+		helper.assertTrue(why == null, Component.literal("the crawlers should take the cable: " + why));
+		UUID name = crawlers.machine();
+		UltraHaulTruckEntity truck = vehicle(helper, TailingsEntities.ULTRA_HAUL_TRUCK, 50.0, 2, 46.0, 180);
+		RopeShovelEntity[] shovel = new RopeShovelEntity[1];
+		int base = PitSwitchHouseBlockEntity.MACHINE_POINTS;   // outlet 1's machine: RUN, RUNNING, DONE, CYCLES, POWER
+		boolean[] run = {false};
+		double[] most = {0};
+		long[] held = {0};
+		helper.onEachTick(() -> {
+			long now = helper.getLevel().getGameTime();
+			house.commandPoint(0, true, now);   // outlet 1 CLOSE
+			house.commandPoint(base, run[0], now);
+			most[0] = Math.max(most[0], house.readMa(base + 4));
+		});
+		house.cycleHoa(null);
+		house.cycleHoa(null);   // HAND, OFF, AUTO
+		helper.startSequence()
+				.thenWaitUntil(() -> helper.assertTrue(house.state(0) == PitSwitchHouseBlockEntity.State.CLOSED, Component.literal("its outlet follows CLOSE: " + house.state(0))))
+				.thenExecute(() -> {
+					String said = crawlers.run(helper.getLevel());
+					helper.assertTrue(said.startsWith("lifted"), Component.literal("RUN on its panel should lift it: " + said));
+					shovel[0] = (RopeShovelEntity) helper.getLevel().getEntity(name);
+					muck(helper, 22, 31, 2, 14, 26, 29);
+					shovel[0].fastPasses(4);
+				})
+				.thenIdle(20)
+				.thenExecute(() -> {
+					helper.assertTrue(!house.readPoint(base + 1) && shovel[0].bucket().empty() && shovel[0].status().startsWith("STOPPED by the PLC"),
+							Component.literal("RUN off holds it: " + shovel[0].status()));
+					run[0] = true;
+				})
+				.thenWaitUntil(() -> helper.assertTrue(house.readPulses(base + 3) == 1, Component.literal("a pulse a pass: " + house.readPulses(base + 3) + "; " + shovel[0].status())))
+				.thenExecute(() -> {
+					helper.assertTrue(house.readPoint(base + 1), Component.literal("RUNNING"));
+					helper.assertTrue(!house.readPoint(base + 2) && !house.readPoint(PitSwitchHouseBlockEntity.HAND_POINTS), Component.literal("not DONE, and nobody in its cab"));
+					helper.assertTrue(most[0] > 19, Component.literal("its POWER loop at the hoist's peak, 20 mA: " + most[0]));
+				})
+				.thenWaitUntil(() -> helper.assertTrue(shovel[0].digging(), Component.literal("into its next pass: " + shovel[0].status())))
+				.thenExecute(() -> run[0] = false)
+				.thenIdle(5)
+				.thenExecute(() -> helper.assertTrue(shovel[0].busy() && house.readPoint(base + 1), Component.literal("it finishes the dig in hand, still RUNNING: " + shovel[0].status())))
+				.thenWaitUntil(() -> helper.assertTrue(!house.readPoint(base + 1), Component.literal("then stops: " + shovel[0].status())))
+				.thenExecute(() -> {
+					held[0] = shovel[0].passes();
+					helper.assertTrue(!shovel[0].selfRunning() && !shovel[0].bucket().empty(), Component.literal("its dipper full: " + shovel[0].status()));
+				})
+				.thenIdle(200)
+				.thenExecute(() -> {
+					helper.assertTrue(shovel[0].passes() == held[0] && shovel[0].status().startsWith("STOPPED by the PLC"), Component.literal("and stays stopped: " + shovel[0].status()));
+					run[0] = true;
+				})
+				.thenWaitUntil(() -> helper.assertTrue(truck.load().total() > 300_000 && shovel[0].loadingTruck() == null && !shovel[0].busy(),
+						Component.literal("RUN on fills the ultra: " + shovel[0].status() + "; truck " + truck.load().tonnes())))
+				.thenExecute(() -> {
+					System.out.printf(java.util.Locale.ROOT, "[tailings-test] rope_shovel_plc: %d pulses, %d passes, %s in the ultra; POWER to %.1f mA%n",
+							house.readPulses(base + 3), shovel[0].passes(), truck.load().tonnes(), most[0]);
+					helper.assertTrue(house.readPulses(base + 3) == 4 && shovel[0].passes() == 4, Component.literal("four passes, four pulses: " + house.readPulses(base + 3)));
+					helper.assertTrue(house.readPoint(base + 1), Component.literal("still RUNNING, waiting for a truck"));
+					// the ground its boom, handle and dipper are laid on must be clear
+					for (int x = 22; x <= 31; x++) {
+						for (int y = 2; y <= 14; y++) {
+							for (int z = 26; z <= 38; z++) {
+								helper.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.AIR);
+							}
+						}
+					}
+					String said = shovel[0].stopAndSetDown(helper.getLevel());
+					helper.assertTrue(said.startsWith("set down"), Component.literal("STOP should set it down: " + said));
+				})
+				.thenIdle(10)
+				.thenExecute(() -> helper.assertTrue(!house.readPoint(base + 1) && house.state(0) == PitSwitchHouseBlockEntity.State.CLOSED,
+						Component.literal("set down it is not RUNNING, its outlet still closed on its parts: " + house.state(0))))
+				.thenSucceed();
 	}
 
 	/**

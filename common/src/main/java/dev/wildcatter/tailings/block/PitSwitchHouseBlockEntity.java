@@ -70,7 +70,7 @@ public class PitSwitchHouseBlockEntity extends BlockEntity implements BigPartEnt
 		double volts;
 		double watts;
 		double over;
-		/** What a machine with PLC points on its cable last said (the dragline, P6): running, done, its cycles; not saved. */
+		/** What a machine with PLC points on its cable last said (the dragline, the drill, the rope shovel): running, done, its cycles; not saved. */
 		boolean plc;
 		boolean running;
 		boolean done;
@@ -176,8 +176,8 @@ public class PitSwitchHouseBlockEntity extends BlockEntity implements BigPartEnt
 	}
 
 	/**
-	 * A machine with PLC points answers on its cable's control pair (the dragline, P6): whether it runs, whether its job is done, and the
-	 * cycles it has worked, ever.
+	 * A machine with PLC points answers on its cable's control pair (the dragline, the blasthole drill, the rope shovel): whether it
+	 * runs, whether its job is done, and the cycles it has worked, ever.
 	 */
 	public void reportPlc(int i, UUID machine, boolean running, boolean done, long cycles) {
 		reportPlc(i, machine, running, done, cycles, false);

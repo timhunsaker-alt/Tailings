@@ -191,6 +191,7 @@ Everything above is built, with these readings and additions (each a numbered de
 - **The hydraulic shovel's** electric variant is a panel setting; AUTO can be set from the panel (25).
 - **The rope shovel's** parts are built with the crawlers and house standing and the boom, handle and dipper laid on the ground ahead
   (27); RUN lifts it into one machine drawn by its own model, STOP sets it down if the cells are free (28); it draws 3.5 MW hoisting
-  and 0.6 MW the rest (29). Its PLC points are planned, not built (32, ROADMAP Known gaps).
-- **Not built:** the rope shovel's PLC points (planned on its outlet); the spec's Left out list (ROADMAP, Later).
+  and 0.6 MW the rest (29). Its PLC points were built on 2026-12-17 on its switch house outlet (32): RUN is its AUTO, RUNNING, a pulse a pass
+  on CYCLES, POWER; AUTO is the house's selector (DESIGN.md).
+- **Not built:** the spec's Left out list (ROADMAP, Later).
 

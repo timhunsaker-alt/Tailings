@@ -164,7 +164,7 @@ lifted into one machine when it runs, on its trailing cable from a pit switch ho
 - **Why:** the spec puts a ControlDevice "at its tub", but the tub lifts and walks; the switch house is the fixed point its cable
   reaches, and real trailing cables carry pilot and control cores. This is P5-32's plan, built.
 - **Alternatives:** a device on the standing tub only (its points would vanish when it runs); a separate control box on a cable.
-  The rope shovel could answer on the same points (RUNNING, its PASSES); not wired yet (ROADMAP, Known gaps).
+  The rope shovel answers on the same points since 2026-12-17 (p5-big-machines.md 32).
 
 ### 19. The cab
 - **Chosen:** a player may sit in the cab (at the house's front left); the keys do nothing: the cab runs the set job. Sneak-click with

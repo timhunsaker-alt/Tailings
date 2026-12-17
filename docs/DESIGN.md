@@ -508,7 +508,8 @@ in `PitPowerTest`), the rope shovel's parts in `pit.RopeShovelLayout`.
   every outlet's machine, amps, kW and cable; sneak-right-click for the full readout. A PLC device: per outlet CLOSE in, CLOSED,
   TRIPPED, AMPS (4-20 mA over 1,200 A) out, then AUTO; HAND works from the panel, OFF holds every outlet open, AUTO follows CLOSE.
   Since P6, after those, each outlet's machine on its cable's control pair: MACHINE RUN in, MACHINE RUNNING, DONE, CYCLES (a pulse a
-  cycle) and POWER (4-20 mA over its peak) out, answered by the machine each tick (the dragline does; the rope shovel not yet).
+  cycle) and POWER (4-20 mA over its peak) out, answered by the machine each tick: the dragline,
+  the blasthole drill and the rope shovel.
 - **Trailing cables** (`trailing_cable`, a 400 m reel; `entity.CableLink`): a reel clicked on a switch house takes its first free
   outlet, then clicked on a machine with a reel (the drill, the hydraulic shovel, the rope shovel's crawlers, the dragline's tub, or any
   lifted machine: clicking a pit machine with a reel works since P6) couples it; another reel
@@ -540,6 +541,11 @@ in `PitPowerTest`), the rope shovel's parts in `pit.RopeShovelLayout`.
   100 t dipper; a face 10 wide, 15 high, 4 deep; 12 s hoisting at 3.5 MW and 23 s swinging and dumping at 0.6 MW; dumps 18 m out; 4
   passes load an ultra, the last a part dipper (`pit_rope_shovel`). It is drawn with its own model: the house swinging, the boom at 45
   degrees, the dipper hoisted; its hoist and suspension ropes drawn as lines.
+  **PLC** (2026-12-17): on its outlet's machine points, RUN is its AUTO: on sets it working by itself at the stake it was stopped at, or
+  where it stands; off lets it finish the pass in hand, then it stands, "STOPPED by the PLC", its dipper full if it had dug. It answers
+  RUNNING until that pass is done, a pulse on CYCLES for each pass into a truck, and POWER over its 3.5 MW. DONE stays off: it has no
+  job to finish. Somebody in its cab has it, whatever the PLC says, and HAND reads on. RUN does not lift it off its parts. With no
+  word from a PLC (the house in HAND, a cut cable) it is left as it was, as the dragline is. Scene `rope_shovel_plc`.
 - **Models:** the switch house and the rope shovel's parts in Wildcatter's materials (`tools/models/pit.py`); the ultra, the hydraulic
   shovel and the lifted rope shovel by `tools/models/pit_vehicles.py` in Ludo's materials (its groups may now hang from other groups,
   each on its own hinge; a truck's body floor sits above its rear tyres, on two rails; on a face 3 m and more each way the

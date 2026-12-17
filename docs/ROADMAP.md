@@ -503,9 +503,6 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
   drawn in Wildcatter's materials; the ultra's, the hydraulic shovel's and the lifted rope shovel's skins are painted by
   `tools/models/pit_vehicles.py` in Ludo's materials. So the rope shovel standing as its parts and running as one machine look alike in
   shape but not in paint.
-- **The rope shovel does not answer on its outlet's PLC points (P5d, decision 32):** since P6 every switch house outlet has a machine's
-  points (MACHINE RUN, RUNNING, DONE, CYCLES, POWER) on its cable's control pair, and the dragline answers them (p6-dragline.md 18). The
-  rope shovel does not yet: it would report RUNNING and a pulse a pass from `PitShovelEntity.afterPass`, and take RUN as its AUTO.
 - **The dragline's strip is square to the grid (P6):** set on its panel from where it was lifted. Hand control and slope failures were
   built in Wave B (below).
 - **Dragline by hand, not built (Wave B, dragline-hand-control.md 10-17):** walking by hand; the bucket swinging out of the boom's
