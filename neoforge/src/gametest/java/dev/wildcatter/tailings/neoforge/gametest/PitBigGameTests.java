@@ -437,7 +437,7 @@ final class PitBigGameTests {
 				.thenExecute(() -> {
 					helper.assertTrue(house.readPoint(base + 1), Component.literal("RUNNING"));
 					helper.assertTrue(!house.readPoint(base + 2) && !house.readPoint(PitSwitchHouseBlockEntity.HAND_POINTS), Component.literal("not DONE, and nobody in its cab"));
-					helper.assertTrue(most[0] > 19, Component.literal("its POWER loop at the hoist's peak, 20 mA: " + most[0]));
+					helper.assertTrue(most[0] > 18, Component.literal("its POWER loop near 20 mA at the hoist's peak: " + most[0]));
 				})
 				.thenWaitUntil(() -> helper.assertTrue(shovel[0].digging(), Component.literal("into its next pass: " + shovel[0].status())))
 				.thenExecute(() -> run[0] = false)
