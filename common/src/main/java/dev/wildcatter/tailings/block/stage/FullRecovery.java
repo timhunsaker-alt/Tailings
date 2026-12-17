@@ -290,9 +290,9 @@ final class FullRecovery {
 			part.working(-1);
 			for (dev.wildcatter.tailings.plant.ByProducts.Share share : dev.wildcatter.tailings.plant.ByProducts.of(mineral)) {
 				double kg = part.byproducts().getOrDefault(share.itemId(), 0.0) + mineral.itemAmount().doubleValue() * share.grade();
-				while (kg >= dev.wildcatter.tailings.plant.ByProducts.ITEM_KG - 1e-6
+				while (kg >= share.itemKg() - 1e-6
 						&& part.emitTo(OUTPUTS, dev.wildcatter.tailings.block.Feeds.stack(share.itemId(), 1))) {
-					kg -= dev.wildcatter.tailings.plant.ByProducts.ITEM_KG;
+					kg -= share.itemKg();
 				}
 				part.byproducts().put(share.itemId(), kg);
 			}

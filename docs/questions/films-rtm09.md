@@ -1,13 +1,16 @@
 # Films for Rock to Metal episode 9, "Concentrate to Metal" (branch `films-rtm09`)
 
-Made 2026-11-22 while Tim was away. Each is my best recommendation; all are reversible. Items 1 and 2 need Tim.
+Made 2026-11-22 while Tim was away. Each is my best recommendation; all are reversible. Items 1 and 2 were answered on 2026-12-17.
 
-1. **Needs Tim: the by-product plant's cobalt share looks high.** `ByProducts.java:26` pays 0.30 kg of cobalt for each kg of
+1. **The by-product plant's cobalt share looks high.** `ByProducts.java:26` pays 0.30 kg of cobalt for each kg of
    pentlandite, so one pentlandite concentrate item (435 kg) gives about 13 cobalt items. Real pentlandite carries cobalt in the
    order of 1 %, and nickel concentrates well under that. Not changed, and not filmed: episode 9 narrates no by-product.
-2. **Needs Tim: rhenium cannot be shown in a film.** Molybdenite's 0.005 kg a kg (`ByProducts.java:25`) makes a 10 kg rhenium item
+   **Answered (Tim, 2026-12-17) and built:** a sourced figure, 1.28 % (Sudbury pentlandite, full-recovery.md 4c), in place of 3 %; the
+   x10 rule stays, marked as a game scaling. An item now gives five or six cobalt items.
+2. **Rhenium cannot be shown in a film.** Molybdenite's 0.005 kg a kg (`ByProducts.java:25`) makes a 10 kg rhenium item
    from about a hundred molybdenite concentrate items, one every 20 s: over half an hour. The grade is real; the item size makes it
    unfilmable. Not changed.
+   **Answered (Tim, 2026-12-17) and built:** a smaller item, 1 kg *(the size is proposed)*: about ten concentrates each.
 3. **Wildcatter's moly roaster hopper is not shown.** It is on Wildcatter master (095dcdc7) but not in 0.8.1, the release Tailings
    builds and runs against (`gradle.properties`), so the episode leaves it out rather than film a Wildcatter build no player has.
 4. **The anode and cathode icons are Ludo pictures** (one try each; commit "Art: the copper anode and cathode icons…"). They were

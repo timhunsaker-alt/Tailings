@@ -51,16 +51,18 @@ Reagents are carried in the pulp from the conditioner *(a game choice, Left out 
 electrowinning bank. It is the first use for the waste bin. **Tim, 2026-11-06:** its own wave after the tank route, paying country rock's nuggets at the 50 % rate.
 
 ## 4c. By-products
-| From | By-product, per the concentrate's metal *(proposed, real concentrate grades)* | Real-world route |
-|---|---|---|
-| Sphalerite | cadmium 0.3 %, indium 0.01 % | Zinc plant residues |
-| Galena | silver 0.5 % | Anode slimes, Parkes |
-| Molybdenite | rhenium 0.05 % | Roaster flue dust |
-| Pentlandite | cobalt 3 % | Nickel matte refining |
-| Heavy mineral sand | monazite rare earths | Already a concentrate; a rare-earth oxide item |
+| From | By-product, as a share of the concentrate's mineral *(proposed, real concentrate grades, but cobalt, which is sourced)* | Paid, x10 | One item | Real-world route |
+|---|---|---|---|---|
+| Sphalerite | cadmium 0.3 %, indium 0.01 % | 3 %, 0.1 % | 10 kg | Zinc plant residues |
+| Galena | silver 0.5 % | 5 % | 10 kg | Anode slimes, Parkes |
+| Molybdenite | rhenium 0.05 % | 0.5 % | **1 kg** *(proposed)* | Roaster flue dust |
+| Pentlandite | cobalt **1.28 %** (sourced, below) | 12.8 % | 10 kg | Nickel matte refining |
+| Heavy mineral sand | monazite rare earths, 60 % | as it is | 10 kg | Already a concentrate; a rare-earth oxide item |
 
-- A **`byproduct_plant`** (5 x 5 x 8, 250 kW at 480 V *(proposed)*) takes the item the ladder pays for a mineral, 20 s an item *(proposed)*, and gives it back with what it carried. A by-product item is 10 kg *(proposed)*. It takes its items by hand or from a hopper on its top (2026-11-22; NeoForge `byproduct_hopper`), and a hopper under it takes them out.
-- Real grades are too small to feel in play, so they are scaled ×10 as ores.md scales grades *(proposed)*.
+- A **`byproduct_plant`** (5 x 5 x 8, 250 kW at 480 V *(proposed)*) takes the item the ladder pays for a mineral, 20 s an item *(proposed)*, and gives it back with what it carried. It takes its items by hand or from a hopper on its top (2026-11-22; NeoForge `byproduct_hopper`), and a hopper under it takes them out.
+- **The x10 is a game scaling, not a real grade** (kept by Tim, 2026-12-17). Real grades are too small to feel in play, so a by-product is paid at ten times its real share, as ores.md scales ore grades. A concentrate is already concentrated, so this pays **more of these metals than the rock held**: the one place the mod does. Revisit it when they get a use. Monazite is its own ore and is not scaled.
+- **Cobalt (2026-12-17):** 1.28 % by weight, the analysis of pentlandite from the Worthington mine, Sudbury, Canada (*Handbook of Mineralogy*, Mineral Data Publishing, "Pentlandite", analysis 1, after Palache, Berman and Frondel, *Dana's System of Mineralogy*, 7th ed., vol. I, 1944, pp. 242-243; <https://www.handbookofmineralogy.org/pdfs/pentlandite.pdf>). Wildcatter's nickel ore is written after Sudbury (its `docs/ores.md`), so it is the same rock. It was 3 %, unsourced. A 435 kg pentlandite concentrate now carries 55.7 kg, five or six cobalt items; it was thirteen. Other districts' pentlandite runs higher (4.1 % and 11.0 % in the same table).
+- **Rhenium (2026-12-17):** the share stays; the item is 1 kg, not 10 *(proposed)*. The metal is counted and priced by the kilogram (US Geological Survey, *Mineral Commodity Summaries 2026*, Rhenium). A 19.9 kg molybdenite concentrate carries 0.1 kg, so an item takes about ten of them, 3 min 20 s of work; it took a hundred.
 - **Tim, 2026-11-06:** new by-product items from one plant (cadmium, indium, rhenium, rare earth oxide), and Wildcatter's silver.
 
 ## 4d. The lined tailings cell (shared with Wildcatter)

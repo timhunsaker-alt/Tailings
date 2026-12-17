@@ -12,6 +12,14 @@ It requires Wildcatter 0.11.0.
   blade, and whatever the dozer laid was muck that the feeders would not draw. The blade now picks up the crushed rock and lays it back as
   stockpile rock. If any muck or soil gets into the blade, the whole load is laid as muck.
 
+### The by-product plant
+
+- **Changed:** nickel concentrate gives less cobalt. The plant now works from the 1.28 % measured in real nickel ore from Sudbury, Canada,
+  where it used to assume 3 %. One pentlandite concentrate gives five or six cobalt, where it gave thirteen.
+- **Changed:** a rhenium item now stands for 1 kg, where it stood for 10 kg. You get one from about ten molybdenite concentrates, where it
+  took about a hundred. Rhenium you already have stays in your chests as it is.
+- By-products still pay at ten times their real share, which is a choice for play.
+
 ## [0.3.1] - 2026-12-10
 
 It requires Wildcatter 0.10.2.

@@ -470,6 +470,9 @@ heating; a cathode shaft furnace and casting machine; batch converting with ladl
 
 ## Known gaps and stand-ins
 
+- **By-products pay ten times their real share (4c; kept for now, Tim 2026-12-17):** a game scaling, so the by-product plant pays more
+  cadmium, indium, silver, rhenium and cobalt than the rock held. Revisit when those metals get a use; today nothing takes them but
+  Wildcatter's silver. Cobalt is on a sourced figure (1.28 %) since 2026-12-17; the other shares are proposed (full-recovery.md, 4c).
 - **Copper smelter stand-ins (copper-smelter.md):** the converter and anode furnace work continuously, not in batches; the parts hand
   on by touching (no ladles or crane); the slag is counted, not handled.
 - **No reclaim tunnel part (P7a):** the tunnel is the player's own solid blocks with an opening over each feeder (p7-pit-line.md, 9).

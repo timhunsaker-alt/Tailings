@@ -92,8 +92,9 @@ final class ByproductRouteGameTests {
 					+ outputs(filter)));
 			helper.assertTrue(handed[0], Component.literal("the by-product plant should take the filter's " + mineral.phaseOneProductId() + "; the filter holds " + outputs(filter)));
 			helper.assertTrue(plant.countIn(OUT, packed) == 1, Component.literal("and give it back: " + outputs(plant)));
-			double paid = plant.byproducts().getOrDefault(byproduct, 0.0) + 10 * plant.countIn(OUT, Feeds.stack(byproduct, 1));
-			double expected = mineral.itemAmount().doubleValue() * dev.wildcatter.tailings.plant.ByProducts.of(mineral).get(0).grade();
+			var share = dev.wildcatter.tailings.plant.ByProducts.of(mineral).get(0);
+			double paid = plant.byproducts().getOrDefault(byproduct, 0.0) + share.itemKg() * plant.countIn(OUT, Feeds.stack(byproduct, 1));
+			double expected = mineral.itemAmount().doubleValue() * share.grade();
 			helper.assertTrue(Math.abs(paid - expected) < 1e-3, Component.literal("with " + expected + " kg of " + byproduct + ", got " + paid));
 		});
 	}

@@ -35,6 +35,9 @@ Also allowed by Wildcatter's rules:
   really holds a little zircon, monazite and cassiterite. Processing it in a plant gives **ore nuggets** of those minerals at
   real crustal abundances times the same tenfold game factor (`multiblocks/crushing-circuit.md`, Nuggets). Nothing comes from
   nowhere: a block of granite is 2,700 kg of rock with a written mineral list.
+- **By-products are paid at ten times their real share** (a game scaling; kept by Tim, 2026-12-17). The cadmium, indium, silver,
+  rhenium and cobalt a concentrate carries are real, but too little to feel in play. So this one step pays more of those metals than
+  the rock held. It is revisited when they get a use (`multiblocks/full-recovery.md`, 4c).
 - **Every machine is distinct real parts.** No "Tier 1–5 macerator". A bigger plant is a bigger crusher or more flotation cells
   in a real bank. (Since R2, 2026-11-05, the flotation bank is one true-size part holding its eight cells, as Wildcatter's coke
   battery holds its ovens, so no written exception is needed.)
