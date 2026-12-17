@@ -136,6 +136,11 @@ Decisions in [../questions/p7-pit-line.md](../questions/p7-pit-line.md) (#1-#19;
   `p7_reclaim_rate`, `p7_heavy_belt`, `p7_primary_line`, `p7a_parts`; unit tests `PitLineTest`, `MachineTest`; the client film
   `p7_line` (with P7b).
 - **Not built:** the spec's "Left out".
+- **Fixed 2026-11-28 (branch `dozer-stockpile`, [../questions/dozer-stockpile.md](../questions/dozer-stockpile.md)):** the track dozer
+  did not work on the pile as this spec says (stockpile rock stopped its blade, and it laid muck). It now takes stockpile rock with its
+  crushed rock, the slope rolling into its cut, and lays it back as stockpile rock while its blade holds nothing else. Game test
+  `p7_stockpile_doze`: the three-feeder pile drawn to NO FEED (34-35 % live), then twelve pushes into the middle feeder's drawhole from
+  the bench take it to 41-49 % live.
 
 ## Sources
 - A current primary gyratory crusher maker's brochure (2018): the 42-65, 120 t, 1,066 mm feed opening, 450 kW, 2,354-3,362

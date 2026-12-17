@@ -176,7 +176,7 @@ public final class Loose {
 	 * Takes the next block's worth out of {@code load}, in the load's order: soil lands as its own blocks, rock and ore as muck, four
 	 * quarters of muck for each bank block (the same swell as a blast), a muck block taking quarters across items until it is full.
 	 * What rounds to under a whole block of soil, or under a quarter, spills, so the body comes away empty (2026-11-09,
-	 * docs/questions). Null when nothing is left that makes a block.
+	 * docs/questions). A crushed load's rock lands as stockpile blocks ({@link PitLoad#crushed}). Null when nothing is left that makes a block.
 	 */
 	public static @Nullable Piece next(PitLoad load) {
 		Map<String, Integer> filling = new LinkedHashMap<>();
@@ -211,7 +211,7 @@ public final class Loose {
 			}
 			load.take(id, Long.MAX_VALUE);   // under a quarter left: it spills
 		}
-		return inFilling == 0 ? null : new Piece(TailingsBlocks.MUCK.defaultBlockState(), filling, taken);
+		return inFilling == 0 ? null : new Piece((load.crushed() ? TailingsBlocks.STOCKPILE_ROCK : TailingsBlocks.MUCK).defaultBlockState(), filling, taken);
 	}
 
 	/** How many blocks {@code load} would tip to, all finding room. */

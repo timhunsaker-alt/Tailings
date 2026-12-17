@@ -2,6 +2,16 @@
 
 All notable changes are the merged pull requests on `main`. Dates are the merge dates in the repository history.
 
+## [Unreleased]
+
+It requires Wildcatter 0.11.0.
+
+### The dozer on the ore stockpile
+
+- **Fixed:** the track dozer can push the coarse-ore stockpile's dead rock back over the reclaim feeders. Stockpile rock used to stop its
+  blade, and whatever the dozer laid was muck that the feeders would not draw. The blade now picks up the crushed rock and lays it back as
+  stockpile rock. If any muck or soil gets into the blade, the whole load is laid as muck.
+
 ## [0.3.1] - 2026-12-10
 
 It requires Wildcatter 0.10.2.
