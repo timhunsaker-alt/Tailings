@@ -4,7 +4,7 @@ Newest first. Releases: 0.1.0 (2026-11-19, the first), 0.2.0, 0.2.1, 0.3.0 and 0
 
 ## Backlog Wave 1 (2026-12-17, branch `backlog-wave1`)
 
-Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.0.
+Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.1.
 - **The dozer on the coarse-ore stockpile** merged from `dozer-stockpile` (its film scene left out); its three choices are accepted.
 - **By-products** (full-recovery.md, 4c): cobalt is 1.28 % of pentlandite, the Handbook of Mineralogy's analysis from Sudbury, not an
   unsourced 3 %; a rhenium item is 1 kg *(proposed)*, about ten molybdenite concentrates. Real shares times ten stays, named as a game
@@ -27,6 +27,18 @@ Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.0.
 - **Tests after the review (2026-12-17):** `build` passes with all 275 unit tests, and 28 targeted NeoForge scenes on hoppers, the filter,
   the dry mill, the leach, the by-products and the smelter. The new scenes `hopper_every_nugget`, `hopper_heap_tuff` and
   `hopper_heap_sandstone` fail on the code before the fix.
+
+## 0.3.2: Wildcatter's 12,000-node limit, on Wildcatter 0.11.1 (2026-12-17, branch `release-0.3.2`)
+
+- **The fault:** `RailBlockEntity.tooBig` and `RectifierBlockEntity.tooBig` compare with Wildcatter's `Tuning.MAX_CIRCUIT_NODES`, a constant
+  javac copies into Tailings' own classes. 0.3.1 was built against Wildcatter 0.10.2, so it carried 4,000 whatever Wildcatter it ran with.
+  Built against 0.11.1 it carries 12,000. Wildcatter 0.11.1 is the minimum in `fabric.mod.json` and `neoforge.mods.toml`, so the number
+  cannot be higher than the Wildcatter it runs with. If Wildcatter moves the limit again, Tailings has to be built again.
+- The other Wildcatter constants copied in (`CONTACT_OHMS`, `TRANSFORMER_X_OVER_R`, `GAS_JOULES_PER_M3`) are the same in 0.10.2 and 0.11.1.
+- **Keys:** Minecraft 26.3's new key numbers need no change here. The ore sorter's, the pit panel's and the cab's screens read no key
+  themselves; Minecraft's own Tab, Enter, Space, inventory key and Escape work them.
+- **Tests:** NeoForge `track_long_fed` (5,031 rails in one line on one rectifier, a locomotive's 74 kW at the far end); Fabric client
+  `keys` (the three screens by key presses alone).
 
 ## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
 

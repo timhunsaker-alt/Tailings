@@ -1,25 +1,25 @@
 # Tailings
 
-Tailings is a Minecraft **26.3** add-on (Java **25**) for [Wildcatter](https://github.com/timhunsaker-alt/Wildcatter). It is **its own jar** on **Fabric and NeoForge**, and it **requires Wildcatter** on the same loader (0.10.2 or newer for release 0.3.1; 0.11.0 or newer for the code here and the next release). It will not load without it. Tailings has no grid, ores, or pipes of its own. Machines draw power from Wildcatter, and Wildcatter's ore blocks are the feed.
+Tailings is a Minecraft **26.3** add-on (Java **25**) for [Wildcatter](https://github.com/timhunsaker-alt/Wildcatter). It is **its own jar** on **Fabric and NeoForge**, and it **requires Wildcatter** on the same loader (0.11.1 or newer). It will not load without it. Tailings has no grid, ores, or pipes of its own. Machines draw power from Wildcatter, and Wildcatter's ore blocks are the feed.
 
 The mod is about getting rock out of the ground and the mineral out of the rock. A plain mine-and-smelt is **1x (25%)** of the mineral a block holds. Gravity or magnetic concentration is **2x (50%)**. Flotation is **3x (75%)**. The full line, with scavengers, leaching and a dry mill, is **4x**, which pays **95%** of what the block holds (a written exception: 95/25 is 3.8). Nothing is created that was not already in the rock, but for the by-product plant's trace metals, which are paid at ten times their real share for play. Why that is allowed is in [docs/VISION.md](docs/VISION.md). How the current systems work is in [docs/DESIGN.md](docs/DESIGN.md).
 
-Version **0.3.1**. License [CC0](LICENSE).
+Version **0.3.2**. License [CC0](LICENSE).
 
 ## Install
 
-The released jars are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/tailings) and on this repository's [releases page](https://github.com/timhunsaker-alt/Tailings/releases). You need Minecraft 26.3, Java 25, and [Wildcatter](https://www.curseforge.com/minecraft/mc-mods/wildcatter) 0.10.2 or newer built for the same loader. The next release will need 0.11.0.
+The released jars are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/tailings) and on this repository's [releases page](https://github.com/timhunsaker-alt/Tailings/releases). You need Minecraft 26.3, Java 25, and [Wildcatter](https://www.curseforge.com/minecraft/mc-mods/wildcatter) 0.11.1 or newer built for the same loader.
 
-**Fabric:** Fabric Loader 0.20.1 or newer, Fabric API `0.165.0+26.3`, the Wildcatter Fabric jar, and `tailings-fabric-0.3.1.jar`.
+**Fabric:** Fabric Loader 0.20.1 or newer, Fabric API `0.165.0+26.3`, the Wildcatter Fabric jar, and `tailings-fabric-0.3.2.jar`.
 
-**NeoForge:** NeoForge 26.3.0.101 or newer, the Wildcatter NeoForge jar, and `tailings-neoforge-0.3.1.jar`.
+**NeoForge:** NeoForge 26.3.0.101 or newer, the Wildcatter NeoForge jar, and `tailings-neoforge-0.3.2.jar`.
 
 Put the Tailings jar and the Wildcatter jar in the instance `mods` folder. `fabric.mod.json` and `neoforge.mods.toml` both require Wildcatter, at the version the jar was built against (`wildcatter_version` in `gradle.properties`) or newer.
 
-Wildcatter is not on Maven. The jars this code builds against are its 0.11.0 release:
+Wildcatter is not on Maven. The jars this code builds against are its 0.11.1 release:
 
-- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.0/wildcatter-fabric-0.11.0.jar
-- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.0/wildcatter-neoforge-0.11.0.jar
+- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.1/wildcatter-fabric-0.11.1.jar
+- https://github.com/timhunsaker-alt/Wildcatter/releases/download/v0.11.1/wildcatter-neoforge-0.11.1.jar
 
 ## What you can do now
 

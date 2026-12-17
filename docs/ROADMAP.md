@@ -449,7 +449,7 @@ Wildcatter's VPSA; anode scrap back to the anode furnace and anode slimes to a p
 heating; a cathode shaft furnace and casting machine; batch converting with ladles and a crane; granulated slag as an item; the electrowinning bank paying cathodes.
 
 ## Backlog Wave 1 (2026-12-17, branch `backlog-wave1`)
-Approved by Tim on 2026-12-17. Small, finished pieces for the next release, which needs Wildcatter 0.11.0:
+Approved by Tim on 2026-12-17. Small, finished pieces for the next release, which needs Wildcatter 0.11.1:
 - **The dozer on the coarse-ore stockpile** (questions/dozer-stockpile.md; scene `p7_stockpile_doze`).
 - **Cobalt on a sourced figure and a 1 kg rhenium item** (full-recovery.md, 4c; `ByProductsTest`).
 - **Hoppers take whole items only** under the filter, the electrowinning bank and the separators, but for nuggets with nothing to pack
@@ -684,7 +684,7 @@ decided there 2026-12-02). Neither mod depends on the other, and nothing here is
 - **The sorter screen is drawn by code (plant-gaps):** flat panels, no texture, a "W" button a side.
 - **Holds (R4a, proposed):** a dry part holds one 2.7 t block; a slurry part about 10 s of its flow; a belt can carry three times the plant rate; the grizzly passes 30 %, the screen 15 % of crushed and 40 % of gravel; the screen's gravel face takes 35 % of crushed (plant-gaps); an ingot counts 100 kg of metal in the assay (plant-gaps).
 - **Old items (R3).** `flotation_cell` and `dump_station` are kept as items that craft back into iron, to go with the other legacy parts (above); still in 0.3.1.
-- **One node a metre of track (R5b).** Each rail is a node on Wildcatter's circuit, and Wildcatter solves at most 4,000 nodes in one circuit (grid included): a very long drive needs its own rectifier further in, on track not joined to the first. Past the limit the track is dead and says so: the rectifier's readout, a stopped train's status and a chat line to players near it ("TRACK TOO LONG"). A line split by unloaded chunks loses its far end until they load.
+- **One node a metre of track (R5b).** Each rail is a node on Wildcatter's circuit, and Wildcatter solves at most 12,000 nodes in one circuit (grid included; 4,000 before 0.11.0): a very long drive needs its own rectifier further in, on track not joined to the first. Past the limit the track is dead and says so: the rectifier's readout, a stopped train's status and a chat line to players near it ("TRACK TOO LONG"). A line split by unloaded chunks loses its far end until they load.
 - **The client scenes run with the world rules on (answers):** they make a new world. A scene whose TBM runs over a minute with no fan
   stops, NO VENTILATION.
 - **Train damage is a config file, not a gamerule.** `config/tailings-train.properties`. Missing file means damage is on and the amount is 8.
