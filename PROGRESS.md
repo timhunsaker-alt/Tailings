@@ -2,6 +2,18 @@
 
 Newest first. Everything below is on `main` and ships in 0.1.0, the first public release (2026-11-19); the full status, including stand-ins, is [docs/ROADMAP.md](docs/ROADMAP.md). How the systems work is [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.3.2: Wildcatter's 12,000-node limit, on Wildcatter 0.11.1 (2026-12-17, branch `release-0.3.2`)
+
+- **The fault:** `RailBlockEntity.tooBig` and `RectifierBlockEntity.tooBig` compare with Wildcatter's `Tuning.MAX_CIRCUIT_NODES`, a constant
+  javac copies into Tailings' own classes. 0.3.1 was built against Wildcatter 0.10.2, so it carried 4,000 whatever Wildcatter it ran with.
+  Built against 0.11.1 it carries 12,000. Wildcatter 0.11.1 is the minimum in `fabric.mod.json` and `neoforge.mods.toml`, so the number
+  cannot be higher than the Wildcatter it runs with. If Wildcatter moves the limit again, Tailings has to be built again.
+- The other Wildcatter constants copied in (`CONTACT_OHMS`, `TRANSFORMER_X_OVER_R`, `GAS_JOULES_PER_M3`) are the same in 0.10.2 and 0.11.1.
+- **Keys:** Minecraft 26.3's new key numbers need no change here. The ore sorter's, the pit panel's and the cab's screens read no key
+  themselves; Minecraft's own Tab, Enter, Space, inventory key and Escape work them.
+- **Tests:** NeoForge `track_long_fed` (5,031 rails in one line on one rectifier, a locomotive's 74 kW at the far end); Fabric client
+  `keys` (the three screens by key presses alone).
+
 ## The gyratory and the haul truck on camera (2026-12-10, branch `visual-crusher-truck`)
 
 Visual and sound only (Tim, 2026-12-10, for Shorts): throughput, recipes, power and inventories are unchanged.

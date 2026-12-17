@@ -2,6 +2,19 @@
 
 All notable changes are the merged pull requests on `main`. Dates are the merge dates in the repository history.
 
+## [0.3.2] - 2026-12-17
+
+It requires Wildcatter 0.11.1.
+
+- **Long mine track has power again.** Since 0.11.0, Wildcatter works out circuits of up to 12,000 nodes; a metre of track is a node, and
+  so are the cables and machines on the same circuit. Tailings 0.3.1 still stopped at the old limit of 4,000. Between the two, the
+  traction rectifier said TRACK TOO LONG and the trains stood still with NO POWER, though the track was fed. Tailings now uses
+  Wildcatter's limit, and the message gives the right number.
+- **Wildcatter 0.11.1 is the oldest version this one runs with.** The game starts much faster with it than with 0.11.0, and Enter, Backspace,
+  the arrows and the shortcuts work again in its PLC editor, where you program Tailings' machines too.
+
+Worlds from 0.3.1 load as they are.
+
 ## [0.3.1] - 2026-12-10
 
 It requires Wildcatter 0.10.2.
