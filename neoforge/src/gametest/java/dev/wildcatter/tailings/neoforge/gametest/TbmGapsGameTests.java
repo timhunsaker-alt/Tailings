@@ -43,12 +43,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /**
  * Server scenes for the TBM's gaps closed while Tim was away (docs/questions/tbm-gaps.md): gantries on their own wheels, every car of
  * a train loaded, the quench tank on the pump gantry, the cab's screen across the lift, the reel gantry's transformer on the circuit,
- * the real recipes, the warning for track too long to solve, and busway straight onto the rectifier.
+ * the real recipes, the warning for track too long to solve (and five kilometres that are not), and busway straight onto the rectifier.
  */
 final class TbmGapsGameTests {
 	static final String[] SCENES = {"tbm_gantry_derail", "tbm_train_fills", "tbm_quench_gantry", "tbm_screen_follows", "tbm_transformer",
-			"tbm_recipes", "track_too_long", "rectifier_busway", "tbm_bore_feet"};
-	static final Set<String> LONG = Set.of("tbm_bore_feet", "tbm_train_fills", "tbm_transformer", "rectifier_busway", "track_too_long");
+			"tbm_recipes", "track_too_long", "track_long_fed", "rectifier_busway", "tbm_bore_feet"};
+	static final Set<String> LONG = Set.of("tbm_bore_feet", "tbm_train_fills", "tbm_transformer", "rectifier_busway", "track_too_long", "track_long_fed");
 	private static final Map<String, Integer> PADDING = Map.of("tbm_train_fills", 110);
 
 	private TbmGapsGameTests() {
@@ -62,6 +62,7 @@ final class TbmGapsGameTests {
 		out.accept("tbm_transformer", TbmGapsGameTests::transformer);
 		out.accept("tbm_recipes", TbmGapsGameTests::recipes);
 		out.accept("track_too_long", TbmGapsGameTests::trackTooLong);
+		out.accept("track_long_fed", TbmGapsGameTests::trackLongFed);
 		out.accept("rectifier_busway", TbmGapsGameTests::rectifierBusway);
 		out.accept("tbm_bore_feet", TbmGapsGameTests::boreFeet);
 	}
@@ -363,6 +364,54 @@ final class TbmGapsGameTests {
 			helper.assertTrue(box.tooBig() && some.tooBig(), Component.literal("the circuit should be too big to solve: rectifier " + box.tooBig() + ", rail " + some.tooBig()));
 			helper.assertTrue(!some.conductorLive(), Component.literal("and the track dead"));
 			helper.assertTrue(box.inspect().getString().contains("TRACK TOO LONG"), Component.literal("the rectifier should say so: " + box.inspect().getString()));
+		});
+	}
+
+	/**
+	 * Five kilometres of joined track on one rectifier, more nodes than the 4,000 Wildcatter solved before 0.11.0 and fewer than it solves
+	 * now: the far end is fed, a locomotive's 74 kW there comes through, and nothing says TRACK TOO LONG.
+	 */
+	private static void trackLongFed(GameTestHelper helper) {
+		BlockState rail = TailingsBlocks.MINE_RAIL.defaultBlockState().setValue(MineRailBlock.FACING, Direction.NORTH);
+		// one line of rail folded up on itself: eight 16 m rows a metre apart to a level, the levels a metre apart, and one rail joining each
+		// to the next, so that current has to go the whole way round (rails join a block up or down too: that skips one rail at each join)
+		List<BlockPos> line = new java.util.ArrayList<>();
+		for (int level = 0; level < 37; level++) {
+			List<BlockPos> sheet = new java.util.ArrayList<>();
+			for (int row = 0; row < 8; row++) {
+				for (int i = 0; i < 16; i++) {
+					sheet.add(new BlockPos(4 + (row % 2 == 0 ? i : 15 - i), 2 + 2 * level, 4 + 2 * row));
+				}
+				if (row < 7) {
+					sheet.add(new BlockPos(row % 2 == 0 ? 19 : 4, 2 + 2 * level, 5 + 2 * row));
+				}
+			}
+			if (level % 2 == 1) {
+				java.util.Collections.reverse(sheet);
+			}
+			if (level > 0) {
+				line.add(sheet.get(0).below());
+			}
+			line.addAll(sheet);
+		}
+		for (BlockPos at : line) {
+			helper.getLevel().setBlock(helper.absolutePos(at), rail, Block.UPDATE_CLIENTS);
+		}
+		helper.assertTrue(line.size() > 4_096 && line.size() < dev.wildcatter.Tuning.MAX_CIRCUIT_NODES - 100,
+				Component.literal("a line past the old limit and under the new: " + line.size() + " rails, limit " + dev.wildcatter.Tuning.MAX_CIRCUIT_NODES));
+		// its top cell against the first rail, and no other cell against a rail
+		RectifierBlockEntity box = TailingsGameTests.part(helper, TailingsBlocks.TRACTION_RECTIFIER, new BlockPos(2, 0, 4), RectifierBlockEntity.class);
+		box.forceRunning();
+		RailBlockEntity far = helper.getBlockEntity(line.get(line.size() - 1), RailBlockEntity.class);
+		helper.onEachTick(() -> far.draw(Haul.TRACTION_WATTS));
+		helper.succeedWhen(() -> {
+			String says = box.inspect().getString();
+			helper.assertTrue(!box.tooBig() && !far.tooBig() && !says.contains("TRACK TOO LONG"), Component.literal(line.size() + " rails should not be too long: " + says));
+			helper.assertTrue(far.conductorLive(), Component.literal("the far end should be fed, at " + far.volts() + " V: " + says));
+			// 74 kW at the end of 5 km at 0.02 ohm a km: 250 V falls to about 213
+			helper.assertTrue(far.volts() > 205 && far.volts() < 222 && box.amps() > 300, Component.literal("the locomotive's 74 kW should come through: " + far.volts() + " V at it, " + box.amps()
+					+ " A from the rectifier; " + says));
+			System.out.println("[tailings-test] track_long_fed: " + line.size() + " rails, " + far.volts() + " V at the far end, " + box.amps() + " A; " + says);
 		});
 	}
 
