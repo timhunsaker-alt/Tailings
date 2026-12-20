@@ -27,6 +27,10 @@ Approved by Tim on 2026-12-17; builds against Wildcatter 0.11.1.
 - **Tests after the review (2026-12-17):** `build` passes with all 275 unit tests, and 28 targeted NeoForge scenes on hoppers, the filter,
   the dry mill, the leach, the by-products and the smelter. The new scenes `hopper_every_nugget`, `hopper_heap_tuff` and
   `hopper_heap_sandstone` fail on the code before the fix.
+- **Full suites (2026-12-17, at `fb51dd5e`, on Wildcatter 0.11.1):** NeoForge 327 of 327 (326 of Tailings' own and vanilla's `always_pass`),
+  `pit_switch_house` among them; the Fabric client's plain run passed in 47 min, then `visual` with all 15 of its checks. Not run: the
+  named-only `hifix` (the dozer's stills) and `crusher_perf`, and a run against Wildcatter's own Wave 1. Merged into main 2026-12-20 (Tim,
+  popup: "Merge all three"), local only.
 
 ## 0.3.2: Wildcatter's 12,000-node limit, on Wildcatter 0.11.1 (2026-12-17, branch `release-0.3.2`)
 
